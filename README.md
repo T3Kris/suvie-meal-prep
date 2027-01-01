@@ -22,10 +22,13 @@ There is nothing to install, no account to create and no cost.
 Set any limits you want, then press **Plan my meals**:
 
 - Minimum protein and maximum calories per person
-- Vegan, vegetarian or gluten free
+- Vegan, vegetarian, gluten free or nut free
+- No fish (leaves out salmon and cod) or no seafood (leaves out fish and shrimp)
 - One to seven meals, for 2 or 4 servings
 
 The planner picks from 25 built-in meals and mixes up the proteins. You can swap, choose or remove any meal.
+
+**Frozen comes first.** Rice, pasta, vegetables, chicken, fish and shrimp are all bought frozen, and nothing needs boiling. Pork tenderloin comes fresh, since it is rarely sold frozen. Meals marked **Some prep** use tofu or canned beans and are picked last.
 
 ### 2. Fill your Walmart cart
 
@@ -46,7 +49,7 @@ Cook with **MyCook** using the times on the card. Each card also links to the cl
 ## Please read before cooking
 
 - **Use a food thermometer.** The recipes have not been test-cooked. Cook pork and fish to 145°F and rest 3 minutes. Cook chicken, and heat everything else, to 165°F.
-- **Check every label.** Vegan and gluten-free labels are based on typical ingredients, not on each package. This matters most for allergies and celiac disease.
+- **Check every label.** Vegan, gluten-free and nut-free choices are based on typical ingredients, not on each package or its “may contain” warnings. Nut free also leaves out coconut, to be careful. This matters most for allergies and celiac disease.
 - **Calories and protein are estimates.**
 - **Prices and product numbers were checked on January 1, 2027.** Prices and stock vary by store.
 
@@ -58,12 +61,12 @@ Your plan is saved only in your own browser. The planner has no server and no tr
 
 Meals live in [`js/data.js`](js/data.js):
 
-1. Add any new ingredient to `INGREDIENTS`, including its Walmart item number (the number at the end of the product's web address).
+1. Add any new ingredient to `INGREDIENTS`, choosing a frozen product when there is one, and including its Walmart item number (the number at the end of the product's web address).
 2. Add the closest Suvie meal to `REFERENCES`, with its published settings.
 3. Add your meal to `RECIPES`.
 4. With [Node.js](https://nodejs.org) 20 or newer, run `npm test`.
 
-The tests fail if a meal cooks cooler or shorter than the Suvie meal it is based on. Vegan, vegetarian and gluten-free labels are worked out from the ingredients.
+The tests fail if a meal cooks cooler or shorter than the Suvie meal it is based on. Diet and allergy choices are worked out from the ingredients.
 
 | File | What it does |
 | --- | --- |

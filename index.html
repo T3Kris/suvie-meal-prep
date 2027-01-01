@@ -24,6 +24,9 @@
         <label class="check"><input type="checkbox" id="vegan"> Vegan</label>
         <label class="check"><input type="checkbox" id="vegetarian"> Vegetarian</label>
         <label class="check"><input type="checkbox" id="glutenFree"> Gluten free</label>
+        <label class="check"><input type="checkbox" id="nutFree"> Nut free</label>
+        <label class="check"><input type="checkbox" id="noFish"> No fish</label>
+        <label class="check"><input type="checkbox" id="noSeafood"> No seafood</label>
       </fieldset>
       <div class="row"><button type="submit" class="primary">Plan my meals</button><span id="matchCount" role="status"></span></div>
     </form>
@@ -32,6 +35,7 @@
 
   <section id="cartSection" aria-labelledby="h-cart" hidden>
     <h2 id="h-cart">2. Fill your Walmart cart</h2>
+    <p>Everything is chosen frozen when Walmart sells it frozen, so there is little or no prep. Pork tenderloin comes fresh, since it is rarely sold frozen. Meals marked “Some prep” use tofu or canned beans.</p>
     <p>Check off what you already have. The button opens Walmart in a new tab and adds the rest to your cart. It never checks out or pays.</p>
     <div class="scroll"><table>
       <thead><tr><th>Have it</th><th>Product</th><th>You need</th><th>Packages</th><th>Est. cost</th><th><span class="sr">Change</span></th></tr></thead>
@@ -54,7 +58,7 @@
     <p class="screen-only">Cook with MyCook using the times on the card. The Suvie meal at the bottom is the closest official match. Its own times are for smaller Suvie portions, so check the temperature if you use them.</p>
     <div id="cards"></div>
   </section>
-  <p class="foot">Calories and protein are estimates. Gluten-free and vegan labels are based on typical ingredients, so check every package, especially for celiac disease or allergies. Not affiliated with Suvie or Walmart.</p>
+  <p class="foot">Calories and protein are estimates. Gluten-free, nut-free and vegan choices are based on typical ingredients, not on “may contain” warnings, so check every package, especially for celiac disease or allergies. Not affiliated with Suvie or Walmart.</p>
 </main>
 <script src="js/data.js"></script>
 <script src="js/logic.js"></script>

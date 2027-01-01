@@ -5,25 +5,31 @@
 //   kcal/pro  : per unit, estimates from typical labels
 //   diet      : 'vegan' | 'vegetarian' | 'meat' (meat includes fish and shellfish)
 //   gf        : true only when the product normally has no gluten ingredients
+//   prep      : true when Walmart had no plain frozen version, so it needs pressing or draining.
+//               Meals with prep items are picked last.
+//   fresh     : true for meat that is rarely sold frozen. This is fine and is not picked last.
+//               Every other main food must be a (Frozen) product.
+//   seafood   : 'fish' or 'shellfish'
+//   nuts      : true for peanuts, tree nuts, and coconut (not a true nut, but left out to be careful)
 //   raw       : raw meat or fish. These recipes may never cook less than Suvie's own meal.
 //   item      : Walmart item number. price is what walmart.com showed on 2027-01-01.
 const I = (name, unit, pack, kcal, pro, diet, gf, item, price, product, extra = {}) =>
   ({ name, unit, pack, kcal, pro, diet, gf, item, price, product, ...extra });
 
 const INGREDIENTS = {
-  pork:        I('raw plain pork tenderloin', 'oz', 24, 31, 5.9, 'meat', true, '895966481', 8.57, 'Smithfield Fresh Pork Tenderloin, 2 count', { raw: true, safe: 145 }),
+  pork:        I('raw plain pork tenderloin', 'oz', 24, 31, 5.9, 'meat', true, '895966481', 8.57, 'Smithfield Fresh Pork Tenderloin, 2 count', { raw: true, safe: 145, fresh: true }),
   chicken:     I('raw frozen boneless chicken breast', 'oz', 48, 28, 6, 'meat', true, '10414680', 9.84, 'Great Value Boneless Skinless Chicken Breasts, 3 lb (Frozen)', { raw: true, safe: 165 }),
-  salmon:      I('raw frozen skinless salmon', 'oz', 32, 59, 5.7, 'meat', true, '1469077193', 21.94, 'Marketside Skinless Atlantic Salmon Portions, 2 lb (Frozen)', { raw: true, safe: 145 }),
-  cod:         I('raw frozen cod fillets', 'oz', 32, 23, 5, 'meat', true, '49914105', 23.76, 'Great Value Wild Caught Skinless Cod Fillets, 2 lb (Frozen)', { raw: true, safe: 145 }),
-  shrimp:      I('frozen cooked large shrimp', 'oz', 12, 22, 5, 'meat', true, '36194994', 7.86, 'Great Value Cooked Large Tail-on Shrimp, 12 oz (Frozen)'),
+  salmon:      I('raw frozen skinless salmon', 'oz', 32, 59, 5.7, 'meat', true, '1469077193', 21.94, 'Marketside Skinless Atlantic Salmon Portions, 2 lb (Frozen)', { raw: true, safe: 145, seafood: 'fish' }),
+  cod:         I('raw frozen cod fillets', 'oz', 32, 23, 5, 'meat', true, '49914105', 23.76, 'Great Value Wild Caught Skinless Cod Fillets, 2 lb (Frozen)', { raw: true, safe: 145, seafood: 'fish' }),
+  shrimp:      I('frozen cooked large shrimp', 'oz', 12, 22, 5, 'meat', true, '36194994', 7.86, 'Great Value Cooked Large Tail-on Shrimp, 12 oz (Frozen)', { seafood: 'shellfish' }),
   meatballs:   I('frozen cooked Italian meatballs', 'oz', 32, 80, 4.3, 'meat', false, '14711314', 8.97, 'Great Value Fully Cooked Italian Style Meatballs, 32 oz (Frozen)'),
 
-  tofu:        I('extra firm tofu', 'oz', 16, 29, 3.1, 'vegan', true, '19131101402', 2.47, 'Marketside Organic Extra Firm Tofu, 16 oz'),
+  tofu:        I('extra firm tofu', 'oz', 16, 29, 3.1, 'vegan', true, '19131101402', 2.47, 'Marketside Organic Extra Firm Tofu, 16 oz', { prep: true }),
   crumbles:    I('frozen plant-based ground', 'oz', 13.7, 38, 5, 'vegan', false, '198945721', 4.92, "Gardein Plant-Based Ground Be'f, 13.7 oz (Frozen)"),
   edamame:     I('frozen shelled edamame', 'oz', 12, 35, 3.3, 'vegan', true, '328567678', 1.92, 'Great Value Edamame, 12 oz (Frozen)'),
-  chickpeas:   I('drained canned chickpeas', 'oz', 9, 40, 2.1, 'vegan', true, '10534041', 0.92, 'Great Value Garbanzos Chick Peas, 15.5 oz can'),
-  blackBeans:  I('drained canned black beans', 'oz', 9, 34, 2.2, 'vegan', true, '10534038', 0.92, 'Great Value Black Beans, 15 oz can'),
-  kidneyBeans: I('drained canned kidney beans', 'oz', 9, 34, 2.3, 'vegan', true, '10534045', 0.92, 'Great Value Dark Red Kidney Beans, 15.5 oz can'),
+  chickpeas:   I('drained canned chickpeas', 'oz', 9, 40, 2.1, 'vegan', true, '10534041', 0.92, 'Great Value Garbanzos Chick Peas, 15.5 oz can', { prep: true }),
+  blackBeans:  I('drained canned black beans', 'oz', 9, 34, 2.2, 'vegan', true, '10534038', 0.92, 'Great Value Black Beans, 15 oz can', { prep: true }),
+  kidneyBeans: I('drained canned kidney beans', 'oz', 9, 34, 2.3, 'vegan', true, '10534045', 0.92, 'Great Value Dark Red Kidney Beans, 15.5 oz can', { prep: true }),
 
   sweetPotato: I('Great Value frozen diced sweet potatoes', 'oz', 10, 24, 0.45, 'vegan', true, '106137651', 1.92, 'Great Value Diced Sweet Potatoes, 10 oz (Frozen)'),
   potatoes:    I('frozen diced potatoes', 'oz', 32, 23, 0.65, 'vegan', true, '10794791', 4.47, 'Ore-Ida Diced Hash Brown Potatoes, 32 oz (Frozen)'),
@@ -32,11 +38,10 @@ const INGREDIENTS = {
   kale:        I('frozen chopped kale', 'oz', 12, 12, 0.9, 'vegan', true, '627528064', 1.86, 'Great Value Chopped Kale, 12 oz (Frozen)'),
   peas:        I('frozen sweet peas', 'oz', 12, 22, 1.5, 'vegan', true, '443429457', 0.98, 'Great Value Sweet Peas, 12 oz (Frozen)'),
   peppers:     I('frozen pepper & onion blend', 'oz', 20, 8, 0.25, 'vegan', true, '539250805', 2.84, 'Great Value Pepper & Onion Blend, 20 oz (Frozen)'),
-  santaFe:     I('frozen Santa Fe vegetable blend', 'oz', 16, 25, 1, 'vegan', true, '19967969754', 2.42, 'Great Value Santa Fe Blend, 16 oz'),
+  santaFe:     I('frozen Santa Fe vegetable blend', 'oz', 16, 25, 1, 'vegan', true, '19967969754', 2.42, 'Great Value Santa Fe Blend, 16 oz (Frozen)'),
   cauliRice:   I('frozen riced cauliflower', 'oz', 12, 7, 0.55, 'vegan', true, '279573553', 2.24, 'Great Value Riced Cauliflower, 12 oz (Frozen)'),
   rice:        I('frozen cooked jasmine rice', 'oz', 20, 40, 0.8, 'vegan', true, '16587217949', 3.86, 'bettergoods Organic Jasmine Rice, 2 pouches, 20 oz (Frozen)'),
-  brownRice:   I('cooked brown rice', 'oz', 26.4, 45, 0.95, 'vegan', true, '12911374167', 6.84, "Ben's Original Ready Whole Grain Brown Rice, 3 pouches"),
-  penne:       I('dry penne', 'oz', 16, 100, 3.5, 'vegan', false, '10534084', 1.36, 'Great Value Penne Pasta, 16 oz'),
+  tortellini:  I('frozen cheese tortellini', 'oz', 19, 82, 3.3, 'vegetarian', false, '20511545', 4.27, 'Great Value Cheese Tortellini, 19 oz (Frozen)'),
 
   honeyDijon:  I('Great Value Honey Dijon Mustard', 'tbsp', 22, 30, 0.2, 'vegetarian', true, '326914635', 1.77, 'Great Value Honey Dijon Mustard, 12 oz'),
   herbButter:  I('garlic & herb butter', 'tbsp', 13, 80, 0, 'vegetarian', true, '32176759', 2.64, 'Land O Lakes Garlic & Herb Butter Spread, 6.5 oz'),
@@ -47,7 +52,7 @@ const INGREDIENTS = {
   tahini:      I('tahini', 'tbsp', 20, 95, 3, 'vegan', true, '329202612', 5.78, 'Mighty Sesame Organic Tahini, 10.9 oz'),
   tzatziki:    I('tzatziki', 'tbsp', 30, 25, 0.4, 'vegetarian', true, '886189683', 5.96, 'Marketside Tzatziki Style Dip, 16 oz'),
   tikka:       I('tikka masala sauce', 'oz', 15, 28, 0.5, 'vegetarian', true, '10420362', 4.72, "Patak's Tikka Masala Simmer Sauce, 15 oz"),
-  coconutMilk: I('canned coconut milk', 'fl oz', 13.66, 48, 0.5, 'vegan', true, '10309672', 4.00, 'Thai Kitchen Unsweetened Coconut Milk, 13.66 fl oz (Gluten Free)'),
+  coconutMilk: I('canned coconut milk', 'fl oz', 13.66, 48, 0.5, 'vegan', true, '10309672', 4.00, 'Thai Kitchen Unsweetened Coconut Milk, 13.66 fl oz (Gluten Free)', { nuts: true }),
   tomatoes:    I('canned diced tomatoes', 'oz', 14.5, 6, 0.3, 'vegan', true, '10450990', 0.96, 'Great Value Diced Tomatoes, 14.5 oz can'),
   marinara:    I('marinara sauce', 'oz', 23, 12, 0.4, 'vegetarian', true, '952045923', 2.14, 'Great Value Marinara Pasta Sauce, 23 oz'),
   mozzarella:  I('shredded mozzarella', 'oz', 8, 80, 7, 'vegetarian', true, '10452419', 1.97, 'Great Value Part-Skim Mozzarella, 8 oz'),
@@ -79,7 +84,7 @@ const REFERENCES = {
   chiliShrimp:    R('Sweet Chili Glazed Shrimp', 'meal-card-sweet-chili-glazed-shrimp', [325, 15, 20], [300, 10, 15], 520, 33),
   meatballSubs:   R('Italian Meatball Subs with Green Beans', 'meal-card-italian-meatball-subs-with-green-beans', [325, 18, 25], [350, 30, 30], 650, 39),
   chana:          R('Chana Masala with Fragrant Rice', 'meal-card-chana-masala-with-fragrant-rice', [300, 7, 10], [350, 15, 25], 580, 20),
-  penneVodka:     R('Penne alla Vodka', 'meal-card-penne-alla-vodka', [325, 10, 15], [315, 15, 20], 570, 18),
+  tortelliniBake: R('Tortellini Sausage Pasta Bake', 'meal-card-tortellini-sausage-pasta-bake', [350, 10, 15], [300, 15, 25], 720, 36),
   yellowCurry:    R('Sweet Potato Yellow Curry', 'meal-card-sweet-potato-yellow-curry', [325, 10, 15], [350, 25, 30], 660, 11),
   goldenChickpea: R('Golden Chickpea Superfood Bowl', 'meal-card-golden-chickpea-superfood-bowl', [375, 15, 20], [350, 15, 20], 560, 19),
   rajma:          R('Red Bean Rajma', 'recipe-meal-card-red-bean-rajma', [325, 10, 15], [350, 15, 20], 520, 17),
@@ -149,9 +154,9 @@ const RECIPES = [
     prep: 'Keep two single portions (about 6 oz each) frozen; do not thaw. Bag cauliflower rice and peas together.',
     cook: 'Set salmon on the roasting rack and brush with the oil. Spread vegetables flat.', finish: 'Drizzle with sweet chili sauce.' },
   { id: 'teriyaki-salmon', name: 'Teriyaki salmon & broccoli', group: 'fish', ref: 'orangeSalmon',
-    use: { salmon: 12, brownRice: 8.8, broccoli: 12, teriyaki: 4, oliveOil: 0.5 },
-    bottom: Z(325, 20, 27, 'Brown rice + broccoli'), top: Z(325, 20, 27, 'Salmon + half the teriyaki'),
-    prep: FISH_PREP.replace('Bag each one with the seasoning', 'Bag them with half of the teriyaki and save the rest') + ' Freeze brown rice flat with the broccoli.',
+    use: { salmon: 12, rice: 10, broccoli: 12, teriyaki: 4, oliveOil: 0.5 },
+    bottom: Z(325, 20, 27, 'Jasmine rice + broccoli'), top: Z(325, 20, 27, 'Salmon + half the teriyaki'),
+    prep: FISH_PREP.replace('Bag each one with the seasoning', 'Bag them with half of the teriyaki and save the rest') + ' Bag rice and broccoli together.',
     cook: 'Set salmon on the roasting rack. Break up the rice, toss with broccoli and oil, and spread flat.', finish: 'Add the rest of the teriyaki (use sauce that never touched raw fish).' },
   { id: 'teriyaki-cod', name: 'Teriyaki cod, rice & broccoli', group: 'fish', ref: 'teriyakiCod',
     use: { cod: 12, rice: 10, broccoli: 12, teriyaki: 4, oliveOil: 1 },
@@ -184,11 +189,11 @@ const RECIPES = [
     bottom: Z(325, 12, 17, 'Jasmine rice + 1 tbsp water per 2 servings'), top: Z(350, 30, 38, 'Chickpeas + peas + tikka sauce'),
     prep: 'Drain and rinse chickpeas. Freeze flat in one bag with the sauce and peas. Keep rice frozen in its own bag.',
     cook: 'Break up the chickpea slab in the pan. Cover the rice pan with foil.', finish: 'Stir and spoon over the rice.' },
-  { id: 'penne-marinara', name: 'Cheesy penne marinara & broccoli', group: 'vegetarian', ref: 'penneVodka',
-    use: { penne: 6, marinara: 12, mozzarella: 3, broccoli: 12 },
-    bottom: Z(325, 18, 23, 'Broccoli'), top: Z(325, 30, 38, 'Penne + marinara + mozzarella'),
-    prep: 'Boil penne 2 min less than the box says, drain and cool. Freeze flat with the sauce. Keep cheese and broccoli in separate bags.',
-    cook: 'Press pasta into an even layer under the sauce and top with cheese.', finish: 'Stir pasta before serving.' },
+  { id: 'cheese-tortellini', name: 'Cheese tortellini marinara & broccoli', group: 'vegetarian', ref: 'tortelliniBake',
+    use: { tortellini: 10, marinara: 14, mozzarella: 2, broccoli: 12 },
+    bottom: Z(350, 18, 23, 'Broccoli'), top: Z(350, 35, 42, 'Tortellini + marinara + ¼ cup water per 2 servings'),
+    prep: 'No boiling. Bag frozen tortellini on its own. Freeze marinara flat in a second bag. Keep cheese and broccoli in separate bags.',
+    cook: 'Spread tortellini in one layer, cover completely with sauce and water, and cover the pan with foil.', finish: 'Stir, sprinkle on mozzarella and let it melt for 2 min.' },
 
   { id: 'coconut-curry', name: 'Coconut chickpea & sweet potato curry', group: 'vegan', ref: 'yellowCurry',
     use: { sweetPotato: 10, chickpeas: 9, greenBeans: 6, coconutMilk: 6, curry: 2, rice: 10 },
@@ -211,9 +216,9 @@ const RECIPES = [
     prep: 'Press tofu 15 min and cut into 1-inch cubes. Freeze flat with teriyaki and oil. Keep broccoli and rice in separate bags.',
     cook: 'Spread tofu and broccoli in one layer. Cover the rice pan with foil.', finish: 'Toss tofu in the pan sauce.' },
   { id: 'edamame-buddha-bowl', name: 'Edamame Buddha bowl', group: 'vegan', ref: 'buddhaBowl',
-    use: { sweetPotato: 12, brownRice: 8.8, broccoli: 10, kale: 6, edamame: 10, tahini: 2 },
-    bottom: Z(350, 22, 32, 'Broccoli + kale + edamame'), top: Z(350, 22, 32, 'Sweet potatoes + brown rice'),
-    prep: 'Freeze brown rice flat with the sweet potatoes. Bag broccoli, kale and edamame together.',
+    use: { sweetPotato: 12, rice: 10, broccoli: 10, kale: 6, edamame: 10, tahini: 2 },
+    bottom: Z(350, 22, 32, 'Broccoli + kale + edamame'), top: Z(350, 22, 32, 'Sweet potatoes + jasmine rice'),
+    prep: 'Bag rice and sweet potatoes together. Bag broccoli, kale and edamame together.',
     cook: 'Break up the rice. Spread both pans flat.', finish: 'Thin tahini with a little warm water and drizzle over.' },
   { id: 'plant-burrito-bowl', name: 'Plant-based burrito bowl', group: 'vegan', ref: 'soyChorizo',
     use: { crumbles: 12, rice: 10, santaFe: 12, chili: 2, salsaVerde: 4 },

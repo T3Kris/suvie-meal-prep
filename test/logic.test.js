@@ -34,9 +34,9 @@ test('SAFETY: raw meat and fish print the right temperature', () => {
 });
 
 test('diet labels come from ingredients', () => {
-  const d = id => L.diet(L.byId[id]);
+  const d = id => { const { vegan, vegetarian, glutenFree } = L.diet(L.byId[id]); return { vegan, vegetarian, glutenFree }; };
   assert.deepEqual(d('honey-dijon-pork'), { vegan: false, vegetarian: false, glutenFree: true });
-  assert.deepEqual(d('penne-marinara'), { vegan: false, vegetarian: true, glutenFree: false });
+  assert.deepEqual(d('cheese-tortellini'), { vegan: false, vegetarian: true, glutenFree: false });
   assert.deepEqual(d('teriyaki-tofu'), { vegan: true, vegetarian: true, glutenFree: true });
   for (const r of RECIPES) if (r.group === 'vegan') assert.ok(L.diet(r).vegan, r.id);
 });
@@ -53,10 +53,41 @@ test('filters are respected, alone and together', () => {
   assert.equal(L.findMeals({}).length, RECIPES.length);
 });
 
+test('no fish, no seafood and nut free leave out the right meals', () => {
+  const uses = (filters, id) => L.findMeals(filters).some(r => id in r.use);
+  for (const id of ['salmon', 'cod']) assert.ok(!uses({ noFish: true }, id) && !uses({ noSeafood: true }, id), id);
+  assert.ok(uses({ noFish: true }, 'shrimp'));
+  assert.ok(!uses({ noSeafood: true }, 'shrimp'));
+  assert.ok(!uses({ nutFree: true }, 'coconutMilk'));
+  for (const [id, i] of Object.entries(INGREDIENTS)) {
+    const text = i.name + ' ' + i.product;
+    if (/salmon|cod\b|tuna|tilapia|pollock|fish/i.test(text)) assert.equal(i.seafood, 'fish', id);
+    if (/shrimp|crab|lobster|scallop/i.test(text)) assert.equal(i.seafood, 'shellfish', id);
+    if (/peanut|almond|cashew|walnut|pecan|pistachio|hazelnut|coconut|macadamia/i.test(text)) assert.ok(i.nuts, id);
+  }
+  assert.equal(L.pickWeek(Object.fromEntries(L.DIETS.map(k => [k, true])), 7).length, 7);
+});
+
 test('a week has no repeats when there is enough choice, and repeats when there is not', () => {
   assert.equal(new Set(L.pickWeek({}, 7)).size, 7);
   assert.equal(L.pickWeek({ vegan: true, minProtein: 30 }, 7).length, 7);
   assert.deepEqual(L.pickWeek({ minProtein: 500 }, 7), []);
+});
+
+test('FROZEN FIRST: main foods are bought frozen and nothing needs boiling', () => {
+  const pantry = ['marinara', 'tikka', 'coconutMilk', 'tomatoes', 'mozzarella'];
+  for (const [id, i] of Object.entries(INGREDIENTS)) {
+    if (i.prep || i.fresh || pantry.includes(id) || ['tbsp', 'tsp'].includes(i.unit)) continue;
+    assert.match(i.product, /\(Frozen\)/, id);
+  }
+  for (const r of RECIPES) assert.doesNotMatch(r.prep, /\bboil (the|pasta|penne|rice)/i, r.id);
+  for (let n = 0; n < 50; n++) assert.ok(L.pickWeek({}, 7).every(id => L.freezerReady(L.byId[id])));
+  const pork = L.byId['honey-dijon-pork'];
+  assert.equal(L.buyLabel(pork), 'Fresh meat, rest frozen');
+  assert.ok(Array.from({ length: 50 }, () => L.pickWeek({}, 7)).flat().some(id => L.byId[id].group === 'pork'));
+  const vegan = L.pickWeek({ vegan: true }, 5);
+  assert.ok(vegan.slice(0, 2).every(id => L.freezerReady(L.byId[id])));
+  assert.equal(new Set(vegan).size, 5);
 });
 
 test('nutrition is believable and matches the sample card', () => {

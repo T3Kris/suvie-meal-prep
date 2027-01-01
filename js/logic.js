@@ -2,6 +2,7 @@
 (() => {
   const { INGREDIENTS, REFERENCES, RECIPES } = globalThis.MealData;
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const DIETS = ['vegan', 'vegetarian', 'glutenFree', 'nutFree', 'noFish', 'noSeafood'];
   const CART_URL = 'https://www.walmart.com/sc/cart/addToCart';
   const byId = Object.fromEntries(RECIPES.map(r => [r.id, r]));
 
@@ -19,22 +20,27 @@
     return {
       vegan: all.every(p => p.diet === 'vegan'),
       vegetarian: all.every(p => p.diet !== 'meat'),
-      glutenFree: all.every(p => p.gf)
+      glutenFree: all.every(p => p.gf),
+      noFish: all.every(p => p.seafood !== 'fish'),
+      noSeafood: all.every(p => !p.seafood),
+      nutFree: all.every(p => !p.nuts)
     };
   }
+
+  // Fresh meat is fine here; only items that need pressing or draining count against a meal.
+  const freezerReady = recipe => !parts(recipe).some(p => p.prep);
+  const buyLabel = recipe => !freezerReady(recipe) ? 'Some prep' : parts(recipe).some(p => p.fresh) ? 'Fresh meat, rest frozen' : 'All frozen';
 
   function matches(recipe, filters) {
     const n = nutrition(recipe), d = diet(recipe);
     return (!filters.minProtein || n.protein >= filters.minProtein) &&
       (!filters.maxCalories || n.kcal <= filters.maxCalories) &&
-      (!filters.vegan || d.vegan) &&
-      (!filters.vegetarian || d.vegetarian) &&
-      (!filters.glutenFree || d.glutenFree);
+      DIETS.every(key => !filters[key] || d[key]);
   }
 
   const findMeals = filters => RECIPES.filter(r => matches(r, filters));
 
-  // Fills `count` slots, spreading out proteins and repeating only when it must.
+  // Fills `count` slots: no repeats unless it must, freezer-ready meals first, then a mix of proteins.
   function pickWeek(filters, count, random = Math.random) {
     const pool = findMeals(filters);
     const picked = [];
@@ -43,7 +49,7 @@
       const uses = r => picked.filter(id => id === r.id).length;
       const groupUses = r => picked.filter(id => byId[id].group === r.group).length;
       const last = picked.length ? byId[picked[picked.length - 1]].group : null;
-      const scored = pool.map(r => ({ r, s: uses(r) * 100 + groupUses(r) * 10 + (r.group === last ? 5 : 0) + random() }));
+      const scored = pool.map(r => ({ r, s: uses(r) * 1000 + (freezerReady(r) ? 0 : 100) + groupUses(r) * 10 + (r.group === last ? 5 : 0) + random() }));
       scored.sort((a, b) => a.s - b.s);
       picked.push(scored[0].r.id);
     }
@@ -107,5 +113,5 @@
     };
   }
 
-  globalThis.MealLogic = { DAYS, byId, parts, nutrition, diet, matches, findMeals, pickWeek, shoppingList, cartUrl, parseItem, amountText, card };
+  globalThis.MealLogic = { DAYS, DIETS, byId, parts, nutrition, diet, freezerReady, buyLabel, matches, findMeals, pickWeek, shoppingList, cartUrl, parseItem, amountText, card };
 })();

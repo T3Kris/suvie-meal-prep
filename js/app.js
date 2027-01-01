@@ -33,7 +33,7 @@
       const r = L.byId[id], n = L.nutrition(r), fits = L.matches(r, state.filters);
       const choices = fits ? found : [r, ...found];
       const select = el('select', { 'aria-label': `Meal for ${L.DAYS[i]}`, onchange: e => { state.meals[i] = e.target.value; update(); } }, ...choices.map(c => option(c, c.id === id)));
-      const stats = el('span', { className: 'stats' }, `~${n.kcal} kcal, ${n.protein} g protein`, el('br'), fits ? dietText(L.diet(r)) : el('span', { className: 'warn' }, 'Does not match your filters'));
+      const stats = el('span', { className: 'stats' }, `~${n.kcal} kcal, ${n.protein} g protein`, el('br'), fits ? [L.buyLabel(r), dietText(L.diet(r))].filter(Boolean).join(', ') : el('span', { className: 'warn' }, 'Does not match your filters'));
       const swap = el('button', { type: 'button', className: 'small', disabled: !found.some(f => f.id !== id), 'aria-label': `Swap ${L.DAYS[i]}`, onclick: () => {
         const others = found.filter(f => f.id !== id), fresh = others.filter(f => !state.meals.includes(f.id));
         const pool = fresh.length ? fresh : others;
@@ -109,14 +109,15 @@
 
   function readFilters() {
     const num = id => Math.max(0, Number($(id).value) || 0);
-    state.filters = { minProtein: num('minProtein'), maxCalories: num('maxCalories'), vegan: $('vegan').checked, vegetarian: $('vegetarian').checked, glutenFree: $('glutenFree').checked };
+    state.filters = { minProtein: num('minProtein'), maxCalories: num('maxCalories') };
+    for (const id of L.DIETS) state.filters[id] = $(id).checked;
     state.count = Number($('count').value);
     if (state.servings !== Number($('servings').value)) { state.servings = Number($('servings').value); state.qty = {}; }
   }
 
   $('count').append(...[1, 2, 3, 4, 5, 6, 7].map(n => el('option', {}, String(n))));
   for (const id of ['minProtein', 'maxCalories']) $(id).value = state.filters[id] || '';
-  for (const id of ['vegan', 'vegetarian', 'glutenFree']) $(id).checked = Boolean(state.filters[id]);
+  for (const id of L.DIETS) $(id).checked = Boolean(state.filters[id]);
   $('count').value = state.count; $('servings').value = state.servings; $('storeId').value = state.storeId;
   $('filters').addEventListener('input', () => { readFilters(); update(); });
   $('filters').addEventListener('submit', e => { e.preventDefault(); readFilters(); state.meals = L.pickWeek(state.filters, state.count); state.qty = {}; update(); });
