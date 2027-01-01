@@ -20,11 +20,14 @@
       <label>Number of meals<select id="count"></select></label>
       <label>Servings per meal<select id="servings"><option>2</option><option>4</option></select></label>
       <fieldset>
-        <legend>Diet</legend>
+        <legend>Diet and preferences</legend>
         <label class="check"><input type="checkbox" id="vegan"> Vegan</label>
         <label class="check"><input type="checkbox" id="vegetarian"> Vegetarian</label>
         <label class="check"><input type="checkbox" id="glutenFree"> Gluten free</label>
+        <label class="check"><input type="checkbox" id="dairyFree"> Dairy free</label>
         <label class="check"><input type="checkbox" id="nutFree"> Nut free</label>
+        <label class="check"><input type="checkbox" id="noPork"> No pork</label>
+        <label class="check"><input type="checkbox" id="noBeef"> No beef</label>
         <label class="check"><input type="checkbox" id="noFish"> No fish</label>
         <label class="check"><input type="checkbox" id="noShellfish"> No shellfish</label>
       </fieldset>
@@ -58,7 +61,7 @@
     <p class="screen-only">Cook with MyCook using the times on the card. The Suvie meal at the bottom is the closest official match. Its own times are for smaller Suvie portions, so check the temperature if you use them.</p>
     <div id="cards"></div>
   </section>
-  <p class="foot">Calories and protein are estimates. Gluten-free, nut-free and vegan choices are based on typical ingredients, not on “may contain” warnings, so check every package, especially for celiac disease or allergies. Not affiliated with Suvie or Walmart.</p>
+  <p class="foot">Calories and protein are estimates. Gluten-free, dairy-free, nut-free and vegan choices are based on typical ingredients, not on “may contain” warnings, so check every package, especially for celiac disease or allergies. Not affiliated with Suvie or Walmart.</p>
 </main>
 <script src="js/data.js"></script>
 <script src="js/logic.js"></script>

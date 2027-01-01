@@ -2,7 +2,7 @@
 (() => {
   const { INGREDIENTS, REFERENCES, RECIPES } = globalThis.MealData;
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const DIETS = ['vegan', 'vegetarian', 'glutenFree', 'nutFree', 'noFish', 'noShellfish'];
+  const DIETS = ['vegan', 'vegetarian', 'glutenFree', 'dairyFree', 'nutFree', 'noPork', 'noBeef', 'noFish', 'noShellfish'];
   const CART_URL = 'https://www.walmart.com/sc/cart/addToCart';
   const byId = Object.fromEntries(RECIPES.map(r => [r.id, r]));
 
@@ -23,7 +23,10 @@
       glutenFree: all.every(p => p.gf),
       noFish: all.every(p => p.seafood !== 'fish'),
       noShellfish: all.every(p => p.seafood !== 'shellfish'),
-      nutFree: all.every(p => !p.nuts)
+      nutFree: all.every(p => !p.nuts),
+      dairyFree: all.every(p => !p.dairy),
+      noPork: all.every(p => !(p.meats || []).includes('pork')),
+      noBeef: all.every(p => !(p.meats || []).includes('beef'))
     };
   }
 

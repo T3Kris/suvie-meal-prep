@@ -9,6 +9,8 @@
 //               Meals with prep items are picked last.
 //   fresh     : true for meat that is rarely sold frozen. This is fine and is not picked last.
 //               Every other main food must be a (Frozen) product.
+//   meats     : 'pork' and/or 'beef', whenever the product may contain them
+//   dairy     : true when the product contains milk, or may (some marinara has cheese)
 //   seafood   : 'fish' or 'shellfish'
 //   nuts      : true for peanuts, tree nuts, and coconut (not a true nut, but left out to be careful)
 //   raw       : raw meat or fish. These recipes may never cook less than Suvie's own meal.
@@ -17,12 +19,12 @@ const I = (name, unit, pack, kcal, pro, diet, gf, item, price, product, extra = 
   ({ name, unit, pack, kcal, pro, diet, gf, item, price, product, ...extra });
 
 const INGREDIENTS = {
-  pork:        I('raw plain pork tenderloin', 'oz', 24, 31, 5.9, 'meat', true, '895966481', 8.57, 'Smithfield Fresh Pork Tenderloin, 2 count', { raw: true, safe: 145, fresh: true }),
+  pork:        I('raw plain pork tenderloin', 'oz', 24, 31, 5.9, 'meat', true, '895966481', 8.57, 'Smithfield Fresh Pork Tenderloin, 2 count', { raw: true, safe: 145, fresh: true, meats: ['pork'] }),
   chicken:     I('raw frozen boneless chicken breast', 'oz', 48, 28, 6, 'meat', true, '10414680', 9.84, 'Great Value Boneless Skinless Chicken Breasts, 3 lb (Frozen)', { raw: true, safe: 165 }),
   salmon:      I('raw frozen skinless salmon', 'oz', 32, 59, 5.7, 'meat', true, '1469077193', 21.94, 'Marketside Skinless Atlantic Salmon Portions, 2 lb (Frozen)', { raw: true, safe: 145, seafood: 'fish' }),
   cod:         I('raw frozen cod fillets', 'oz', 32, 23, 5, 'meat', true, '49914105', 23.76, 'Great Value Wild Caught Skinless Cod Fillets, 2 lb (Frozen)', { raw: true, safe: 145, seafood: 'fish' }),
   shrimp:      I('frozen cooked large shrimp', 'oz', 12, 22, 5, 'meat', true, '36194994', 7.86, 'Great Value Cooked Large Tail-on Shrimp, 12 oz (Frozen)', { seafood: 'shellfish' }),
-  meatballs:   I('frozen cooked Italian meatballs', 'oz', 32, 80, 4.3, 'meat', false, '14711314', 8.97, 'Great Value Fully Cooked Italian Style Meatballs, 32 oz (Frozen)'),
+  meatballs:   I('frozen cooked Italian meatballs', 'oz', 32, 80, 4.3, 'meat', false, '14711314', 8.97, 'Great Value Fully Cooked Italian Style Meatballs, 32 oz (Frozen)', { meats: ['pork', 'beef'], dairy: true }),
 
   tofu:        I('extra firm tofu', 'oz', 16, 29, 3.1, 'vegan', true, '19131101402', 2.47, 'Marketside Organic Extra Firm Tofu, 16 oz', { prep: true }),
   crumbles:    I('frozen plant-based ground', 'oz', 13.7, 38, 5, 'vegan', false, '198945721', 4.92, "Gardein Plant-Based Ground Be'f, 13.7 oz (Frozen)"),
@@ -41,21 +43,21 @@ const INGREDIENTS = {
   santaFe:     I('frozen Santa Fe vegetable blend', 'oz', 16, 25, 1, 'vegan', true, '19967969754', 2.42, 'Great Value Santa Fe Blend, 16 oz (Frozen)'),
   cauliRice:   I('frozen riced cauliflower', 'oz', 12, 7, 0.55, 'vegan', true, '279573553', 2.24, 'Great Value Riced Cauliflower, 12 oz (Frozen)'),
   rice:        I('frozen cooked jasmine rice', 'oz', 20, 40, 0.8, 'vegan', true, '16587217949', 3.86, 'bettergoods Organic Jasmine Rice, 2 pouches, 20 oz (Frozen)'),
-  tortellini:  I('frozen cheese tortellini', 'oz', 19, 82, 3.3, 'vegetarian', false, '20511545', 4.27, 'Great Value Cheese Tortellini, 19 oz (Frozen)'),
+  tortellini:  I('frozen cheese tortellini', 'oz', 19, 82, 3.3, 'vegetarian', false, '20511545', 4.27, 'Great Value Cheese Tortellini, 19 oz (Frozen)', { dairy: true }),
 
   honeyDijon:  I('Great Value Honey Dijon Mustard', 'tbsp', 22, 30, 0.2, 'vegetarian', true, '326914635', 1.77, 'Great Value Honey Dijon Mustard, 12 oz'),
-  herbButter:  I('garlic & herb butter', 'tbsp', 13, 80, 0, 'vegetarian', true, '32176759', 2.64, 'Land O Lakes Garlic & Herb Butter Spread, 6.5 oz'),
+  herbButter:  I('garlic & herb butter', 'tbsp', 13, 80, 0, 'vegetarian', true, '32176759', 2.64, 'Land O Lakes Garlic & Herb Butter Spread, 6.5 oz', { dairy: true }),
   oliveOil:    I('olive oil', 'tbsp', 34, 120, 0, 'vegan', true, '10315102', 6.12, 'Great Value Extra Virgin Olive Oil, 17 fl oz'),
   sweetChili:  I('sweet chili sauce', 'tbsp', 18, 35, 0, 'vegan', true, '664860313', 3.92, 'Tabasco Sweet Chili Sauce, 11 oz (Gluten Free)'),
   teriyaki:    I('gluten-free teriyaki sauce', 'tbsp', 24, 5, 0.3, 'vegan', true, '351257238', 3.98, 'G Hughes Zero Sugar Teriyaki Sauce, 13 oz'),
   salsaVerde:  I('salsa verde', 'tbsp', 28, 5, 0, 'vegan', true, '10292961', 2.97, 'Herdez Salsa Verde Mild, 16 oz'),
   tahini:      I('tahini', 'tbsp', 20, 95, 3, 'vegan', true, '329202612', 5.78, 'Mighty Sesame Organic Tahini, 10.9 oz'),
-  tzatziki:    I('tzatziki', 'tbsp', 30, 25, 0.4, 'vegetarian', true, '886189683', 5.96, 'Marketside Tzatziki Style Dip, 16 oz'),
-  tikka:       I('tikka masala sauce', 'oz', 15, 28, 0.5, 'vegetarian', true, '10420362', 4.72, "Patak's Tikka Masala Simmer Sauce, 15 oz"),
+  tzatziki:    I('tzatziki', 'tbsp', 30, 25, 0.4, 'vegetarian', true, '886189683', 5.96, 'Marketside Tzatziki Style Dip, 16 oz', { dairy: true }),
+  tikka:       I('tikka masala sauce', 'oz', 15, 28, 0.5, 'vegetarian', true, '10420362', 4.72, "Patak's Tikka Masala Simmer Sauce, 15 oz", { dairy: true }),
   coconutMilk: I('canned coconut milk', 'fl oz', 13.66, 48, 0.5, 'vegan', true, '10309672', 4.00, 'Thai Kitchen Unsweetened Coconut Milk, 13.66 fl oz (Gluten Free)', { nuts: true }),
   tomatoes:    I('canned diced tomatoes', 'oz', 14.5, 6, 0.3, 'vegan', true, '10450990', 0.96, 'Great Value Diced Tomatoes, 14.5 oz can'),
-  marinara:    I('marinara sauce', 'oz', 23, 12, 0.4, 'vegetarian', true, '952045923', 2.14, 'Great Value Marinara Pasta Sauce, 23 oz'),
-  mozzarella:  I('shredded mozzarella', 'oz', 8, 80, 7, 'vegetarian', true, '10452419', 1.97, 'Great Value Part-Skim Mozzarella, 8 oz'),
+  marinara:    I('marinara sauce', 'oz', 23, 12, 0.4, 'vegetarian', true, '952045923', 2.14, 'Great Value Marinara Pasta Sauce, 23 oz', { dairy: true }),
+  mozzarella:  I('shredded mozzarella', 'oz', 8, 80, 7, 'vegetarian', true, '10452419', 1.97, 'Great Value Part-Skim Mozzarella, 8 oz', { dairy: true }),
   lemonPepper: I('lemon pepper seasoning', 'tsp', 40, 5, 0, 'vegan', true, '408264184', 1.14, 'Great Value Lemon & Pepper Seasoning, 4.25 oz'),
   cajun:       I('Cajun seasoning', 'tsp', 45, 5, 0, 'vegan', true, '14008709', 3.97, "Weber N'Orleans Cajun Seasoning, 5 oz (Gluten Free)"),
   curry:       I('curry powder', 'tsp', 28, 6, 0.2, 'vegan', true, '685605242', 2.12, 'Great Value Curry Powder, 2 oz'),

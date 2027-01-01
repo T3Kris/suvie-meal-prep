@@ -72,6 +72,20 @@ test('no fish, no shellfish and nut free leave out the right meals', () => {
   assert.equal(L.pickWeek(Object.fromEntries(L.DIETS.map(k => [k, true])), 7).length, 7);
 });
 
+test('no pork, no beef and dairy free leave out the right meals', () => {
+  const uses = (filters, id) => L.findMeals(filters).some(r => id in r.use);
+  assert.ok(!uses({ noPork: true }, 'pork') && !uses({ noPork: true }, 'meatballs'));
+  assert.ok(uses({ noBeef: true }, 'pork') && !uses({ noBeef: true }, 'meatballs'));
+  for (const id of ['herbButter', 'tzatziki', 'tikka', 'mozzarella', 'tortellini', 'meatballs', 'marinara']) assert.ok(!uses({ dairyFree: true }, id), id);
+  for (const [id, i] of Object.entries(INGREDIENTS)) {
+    const text = i.name + ' ' + i.product;
+    if (i.diet === 'vegan') assert.ok(!i.dairy && !i.meats && !i.seafood, id);
+    if (/butter|cheese|mozzarella|tzatziki|yogurt|cream/i.test(text)) assert.ok(i.dairy, id);
+    if (/\bpork|bacon|ham\b|sausage/i.test(text)) assert.ok(i.meats.includes('pork'), id);
+    if (/\bbeef/i.test(text)) assert.ok(i.meats.includes('beef'), id);
+  }
+});
+
 test('a week has no repeats when there is enough choice, and repeats when there is not', () => {
   assert.equal(new Set(L.pickWeek({}, 7)).size, 7);
   assert.equal(L.pickWeek({ vegan: true, minProtein: 30 }, 7).length, 7);

@@ -22,7 +22,8 @@ There is nothing to install, no account to create and no cost.
 Set any limits you want, then press **Plan my meals**:
 
 - Minimum protein and maximum calories per person
-- Vegan, vegetarian, gluten free or nut free
+- Vegan, vegetarian, gluten free, dairy free or nut free
+- No pork or no beef
 - No fish (leaves out salmon and cod) and no shellfish (leaves out shrimp). Turn on both to leave out all seafood
 - One to seven meals, for 2 or 4 servings
 
@@ -49,7 +50,7 @@ Cook with **MyCook** using the times on the card. Each card also links to the cl
 ## Please read before cooking
 
 - **Use a food thermometer.** The recipes have not been test-cooked. Cook pork and fish to 145°F and rest 3 minutes. Cook chicken, and heat everything else, to 165°F.
-- **Check every label.** Vegan, gluten-free and nut-free choices are based on typical ingredients, not on each package or its “may contain” warnings. Nut free also leaves out coconut, to be careful. This matters most for allergies and celiac disease.
+- **Check every label.** Vegan, gluten-free, dairy-free and nut-free choices are based on typical ingredients, not on each package or its “may contain” warnings. Nut free also leaves out coconut, to be careful. This matters most for allergies and celiac disease.
 - **Calories and protein are estimates.**
 - **Prices and product numbers were checked on January 1, 2027.** Prices and stock vary by store.
 
