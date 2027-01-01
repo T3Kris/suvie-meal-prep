@@ -2,6 +2,7 @@
   "name": "suvie-meal-prep",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Plan Suvie-style freezer meals, fill a Walmart cart, and print prep cards",
   "type": "module",
   "scripts": { "test": "node --test" }

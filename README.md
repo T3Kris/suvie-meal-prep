@@ -73,6 +73,10 @@ The tests fail if a meal cooks cooler or shorter than the Suvie meal it is based
 | `js/app.js` | Buttons and display |
 | `test/logic.test.js` | Automated checks |
 
+## License
+
+The code is free to use, change and share under the [MIT License](LICENSE). The fonts have their own license, noted below.
+
 ## Credits
 
 Cook settings for the reference meals come from the [Suvie blog](https://blog.suvie.com). The Montserrat and Varela Round fonts are used under the SIL Open Font License, included in `fonts/`.
