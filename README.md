@@ -23,7 +23,7 @@ Set any limits you want, then press **Plan my meals**:
 
 - Minimum protein and maximum calories per person
 - Vegan, vegetarian, gluten free or nut free
-- No fish (leaves out salmon and cod) or no seafood (leaves out fish and shrimp)
+- No fish (leaves out salmon and cod) and no shellfish (leaves out shrimp). Turn on both to leave out all seafood
 - One to seven meals, for 2 or 4 servings
 
 The planner picks from 25 built-in meals and mixes up the proteins. You can swap, choose or remove any meal.

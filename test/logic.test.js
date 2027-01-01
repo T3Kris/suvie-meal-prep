@@ -53,11 +53,15 @@ test('filters are respected, alone and together', () => {
   assert.equal(L.findMeals({}).length, RECIPES.length);
 });
 
-test('no fish, no seafood and nut free leave out the right meals', () => {
+test('no fish, no shellfish and nut free leave out the right meals', () => {
   const uses = (filters, id) => L.findMeals(filters).some(r => id in r.use);
-  for (const id of ['salmon', 'cod']) assert.ok(!uses({ noFish: true }, id) && !uses({ noSeafood: true }, id), id);
+  for (const id of ['salmon', 'cod']) {
+    assert.ok(!uses({ noFish: true }, id), id);
+    assert.ok(uses({ noShellfish: true }, id), id);
+  }
   assert.ok(uses({ noFish: true }, 'shrimp'));
-  assert.ok(!uses({ noSeafood: true }, 'shrimp'));
+  assert.ok(!uses({ noShellfish: true }, 'shrimp'));
+  assert.ok(L.findMeals({ noFish: true, noShellfish: true }).every(r => !L.parts(r).some(p => p.seafood)));
   assert.ok(!uses({ nutFree: true }, 'coconutMilk'));
   for (const [id, i] of Object.entries(INGREDIENTS)) {
     const text = i.name + ' ' + i.product;
