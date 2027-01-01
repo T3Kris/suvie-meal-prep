@@ -6,6 +6,10 @@ Plan a week of freezer meals for your [Suvie](https://www.suvie.com), fill your 
 
 ## Get started
 
+**Use it online:** https://t3kris.github.io/suvie-meal-prep/
+
+Or keep your own copy:
+
 1. On this page, press **Code**, then **Download ZIP**, and unzip it.
 2. Double-click `index.html`. It opens in your web browser.
 
