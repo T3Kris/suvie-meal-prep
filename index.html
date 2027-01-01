@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suvie Meal Prep Planner</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>Suvie Meal Prep Planner</h1>
+  <p>Pick your meals, fill your Walmart cart, print your prep cards.</p>
+</header>
+<main>
+  <section aria-labelledby="h-plan">
+    <h2 id="h-plan">1. Plan your meals</h2>
+    <form id="filters" class="filters">
+      <label>Minimum protein (g per person)<input type="number" id="minProtein" min="0" max="200" step="5" placeholder="Any"></label>
+      <label>Maximum calories (per person)<input type="number" id="maxCalories" min="0" max="2000" step="50" placeholder="Any"></label>
+      <label>Number of meals<select id="count"></select></label>
+      <label>Servings per meal<select id="servings"><option>2</option><option>4</option></select></label>
+      <fieldset>
+        <legend>Diet</legend>
+        <label class="check"><input type="checkbox" id="vegan"> Vegan</label>
+        <label class="check"><input type="checkbox" id="vegetarian"> Vegetarian</label>
+        <label class="check"><input type="checkbox" id="glutenFree"> Gluten free</label>
+      </fieldset>
+      <div class="row"><button type="submit" class="primary">Plan my meals</button><span id="matchCount" role="status"></span></div>
+    </form>
+    <div id="week" class="week"></div>
+  </section>
+
+  <section id="cartSection" aria-labelledby="h-cart" hidden>
+    <h2 id="h-cart">2. Fill your Walmart cart</h2>
+    <p>Check off what you already have. The button opens Walmart in a new tab and adds the rest to your cart. It never checks out or pays.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Have it</th><th>Product</th><th>You need</th><th>Packages</th><th>Est. cost</th><th><span class="sr">Change</span></th></tr></thead>
+      <tbody id="list"></tbody>
+    </table></div>
+    <div class="row cartbar">
+      <button id="fill" class="primary">Add to my Walmart cart</button>
+      <strong id="total"></strong>
+      <label class="store">Walmart store number (optional)<input id="storeId" inputmode="numeric" maxlength="6"></label>
+    </div>
+    <p id="cartMsg" class="note" role="status"></p>
+    <details><summary>Something missing from the cart?</summary>
+      <p>If Walmart is out of one item, it may show an error. Use the product name links above to add items one at a time, or press Change and paste a link to a different product.</p>
+      <p>Prices were checked January 1, 2027 and vary by store. Packages sold by weight will differ.</p>
+    </details>
+  </section>
+
+  <section id="cardSection" aria-labelledby="h-cards" hidden>
+    <div class="row between"><h2 id="h-cards">3. Prep and cook cards</h2><button id="print">Print cards</button></div>
+    <p class="screen-only">Cook with MyCook using the times on the card. The Suvie meal at the bottom is the closest official match. Its own times are for smaller Suvie portions, so check the temperature if you use them.</p>
+    <div id="cards"></div>
+  </section>
+  <p class="foot">Calories and protein are estimates. Gluten-free and vegan labels are based on typical ingredients, so check every package, especially for celiac disease or allergies. Not affiliated with Suvie or Walmart.</p>
+</main>
+<script src="js/data.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
