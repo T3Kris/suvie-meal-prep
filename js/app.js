@@ -20,6 +20,9 @@
     return node;
   }
   const option = (r, selected) => el('option', { value: r.id, selected }, r.name);
+  // The meal list, grouped by main food so a long list is easy to scan.
+  const grouped = (meals, id) => [...new Set(meals.map(r => r.group))].map(g =>
+    el('optgroup', { label: g[0].toUpperCase() + g.slice(1) }, ...meals.filter(r => r.group === g).map(r => option(r, r.id === id))));
 
   function dietText(d) {
     return [d.vegan ? 'Vegan' : d.vegetarian ? 'Vegetarian' : '', d.glutenFree ? 'Gluten free' : ''].filter(Boolean).join(', ');
@@ -32,7 +35,7 @@
     $('week').replaceChildren(...state.meals.map((id, i) => {
       const r = L.byId[id], n = L.nutrition(r), fits = L.matches(r, state.filters);
       const choices = fits ? found : [r, ...found];
-      const select = el('select', { 'aria-label': `Meal for ${L.DAYS[i]}`, onchange: e => { state.meals[i] = e.target.value; update(); } }, ...choices.map(c => option(c, c.id === id)));
+      const select = el('select', { 'aria-label': `Meal for ${L.DAYS[i]}`, onchange: e => { state.meals[i] = e.target.value; update(); } }, ...grouped(choices, id));
       const stats = el('span', { className: 'stats' }, `~${n.kcal} kcal, ${n.protein} g protein`, el('br'), fits ? [L.buyLabel(r), dietText(L.diet(r))].filter(Boolean).join(', ') : el('span', { className: 'warn' }, 'Does not match your filters'));
       const swap = el('button', { type: 'button', className: 'small', disabled: !found.some(f => f.id !== id), 'aria-label': `Swap ${L.DAYS[i]}`, onclick: () => {
         const others = found.filter(f => f.id !== id), fresh = others.filter(f => !state.meals.includes(f.id));
@@ -49,7 +52,7 @@
     $('list').replaceChildren(...list.map(l => el('tr', { className: l.have ? 'have' : '' },
       el('td', {}, el('input', { type: 'checkbox', checked: l.have, 'aria-label': `I have ${l.name}`, onchange: e => { state.have[l.id] = e.target.checked; update(); } })),
       el('td', {}, el('a', { href: 'https://www.walmart.com/ip/' + l.item, target: '_blank', rel: 'noopener' }, l.product), ...(l.swapped ? [el('br'), `for ${l.name}`] : [])),
-      el('td', {}, `${L.amountText(l.need)} ${l.unit}`),
+      el('td', {}, `${L.amountText(l.need)} ${L.unitText(l.need, l.unit)}`),
       el('td', {}, el('input', { type: 'number', min: 1, max: 50, value: l.packs, 'aria-label': `Packages of ${l.name}`, onchange: e => {
         const n = Math.min(50, Math.floor(Number(e.target.value)));
         if (n >= 1) state.qty[l.id] = n; else delete state.qty[l.id];

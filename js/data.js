@@ -2,7 +2,8 @@
 //
 // INGREDIENTS
 //   unit/pack : pack is how many units one Walmart package holds
-//   kcal/pro  : per unit, estimates from typical labels
+//   kcal/pro  : per unit, estimates from labels
+//   unit 'packet' : a dry seasoning packet. Half a packet seasons 2 servings, a whole one 4.
 //   diet      : 'vegan' | 'vegetarian' | 'meat' (meat includes fish and shellfish)
 //   gf        : true only when the product normally has no gluten ingredients
 //   prep      : true when Walmart had no plain frozen version, so it needs pressing or draining.
@@ -10,10 +11,12 @@
 //   fresh     : true for meat that is rarely sold frozen. This is fine and is not picked last.
 //               Every other main food must be a (Frozen) product.
 //   meats     : 'pork' and/or 'beef', whenever the product may contain them
-//   dairy     : true when the product contains milk, or may (some marinara has cheese)
+//   dairy     : true when the ingredient list has milk in any form
 //   seafood   : 'fish' or 'shellfish'
 //   nuts      : true for peanuts, tree nuts, and coconut (not a true nut, but left out to be careful)
 //   raw       : raw meat or fish. These recipes may never cook less than Suvie's own meal.
+//   Packets and sauces often hide wheat, milk or gelatin, so read the real ingredient list first.
+//   When a list is unclear ("natural flavor", "gelatin"), choose the careful answer.
 //   item      : Walmart item number. price is what walmart.com showed on 2027-01-01.
 const I = (name, unit, pack, kcal, pro, diet, gf, item, price, product, extra = {}) =>
   ({ name, unit, pack, kcal, pro, diet, gf, item, price, product, ...extra });
@@ -24,10 +27,10 @@ const INGREDIENTS = {
   salmon:      I('raw frozen skinless salmon', 'oz', 32, 59, 5.7, 'meat', true, '1469077193', 21.94, 'Marketside Skinless Atlantic Salmon Portions, 2 lb (Frozen)', { raw: true, safe: 145, seafood: 'fish' }),
   cod:         I('raw frozen cod fillets', 'oz', 32, 23, 5, 'meat', true, '49914105', 23.76, 'Great Value Wild Caught Skinless Cod Fillets, 2 lb (Frozen)', { raw: true, safe: 145, seafood: 'fish' }),
   shrimp:      I('frozen cooked large shrimp', 'oz', 12, 22, 5, 'meat', true, '36194994', 7.86, 'Great Value Cooked Large Tail-on Shrimp, 12 oz (Frozen)', { seafood: 'shellfish' }),
-  meatballs:   I('frozen cooked Italian meatballs', 'oz', 32, 80, 4.3, 'meat', false, '14711314', 8.97, 'Great Value Fully Cooked Italian Style Meatballs, 32 oz (Frozen)', { meats: ['pork', 'beef'], dairy: true }),
+  meatballs:   I('frozen cooked Italian meatballs', 'oz', 32, 87, 4.3, 'meat', false, '14711314', 8.97, 'Great Value Fully Cooked Italian Style Meatballs, 32 oz (Frozen)', { meats: ['pork', 'beef'], dairy: true }),
 
   tofu:        I('extra firm tofu', 'oz', 16, 29, 3.1, 'vegan', true, '19131101402', 2.47, 'Marketside Organic Extra Firm Tofu, 16 oz', { prep: true }),
-  crumbles:    I('frozen plant-based ground', 'oz', 13.7, 38, 5, 'vegan', false, '198945721', 4.92, "Gardein Plant-Based Ground Be'f, 13.7 oz (Frozen)"),
+  plantSteak:  I('frozen plant-based steak tips', 'oz', 10, 55, 6.8, 'vegan', false, '1888369115', 5.77, 'Beyond Steak Plant-Based Seared Tips, 10 oz (Frozen)'), // wheat gluten
   edamame:     I('frozen shelled edamame', 'oz', 12, 35, 3.3, 'vegan', true, '328567678', 1.92, 'Great Value Edamame, 12 oz (Frozen)'),
   chickpeas:   I('drained canned chickpeas', 'oz', 9, 40, 2.1, 'vegan', true, '10534041', 0.92, 'Great Value Garbanzos Chick Peas, 15.5 oz can', { prep: true }),
   blackBeans:  I('drained canned black beans', 'oz', 9, 34, 2.2, 'vegan', true, '10534038', 0.92, 'Great Value Black Beans, 15 oz can', { prep: true }),
@@ -41,27 +44,42 @@ const INGREDIENTS = {
   peas:        I('frozen sweet peas', 'oz', 12, 22, 1.5, 'vegan', true, '443429457', 0.98, 'Great Value Sweet Peas, 12 oz (Frozen)'),
   peppers:     I('frozen pepper & onion blend', 'oz', 20, 8, 0.25, 'vegan', true, '539250805', 2.84, 'Great Value Pepper & Onion Blend, 20 oz (Frozen)'),
   santaFe:     I('frozen Santa Fe vegetable blend', 'oz', 16, 25, 1, 'vegan', true, '19967969754', 2.42, 'Great Value Santa Fe Blend, 16 oz (Frozen)'),
+  corn:        I('frozen sweet corn', 'oz', 12, 26, 1, 'vegan', true, '659879040', 0.98, 'Great Value Whole Kernel Corn, 12 oz (Frozen)'),
+  stirFry:     I('frozen stir-fry vegetables', 'oz', 20, 10, 0.65, 'vegan', true, '980539185', 2.84, 'Great Value Deluxe Stir Fry Vegetables, 20 oz (Frozen)'),
   cauliRice:   I('frozen riced cauliflower', 'oz', 12, 7, 0.55, 'vegan', true, '279573553', 2.24, 'Great Value Riced Cauliflower, 12 oz (Frozen)'),
-  rice:        I('frozen cooked jasmine rice', 'oz', 20, 40, 0.8, 'vegan', true, '16587217949', 3.86, 'bettergoods Organic Jasmine Rice, 2 pouches, 20 oz (Frozen)'),
-  tortellini:  I('frozen cheese tortellini', 'oz', 19, 82, 3.3, 'vegetarian', false, '20511545', 4.27, 'Great Value Cheese Tortellini, 19 oz (Frozen)', { dairy: true }),
+  rice:        I('frozen cooked jasmine rice', 'oz', 20, 42, 0.8, 'vegan', true, '16587217949', 3.86, 'bettergoods Organic Jasmine Rice, 2 pouches, 20 oz (Frozen)'),
+  tortellini:  I('frozen cheese tortellini', 'oz', 19, 50, 1.7, 'vegetarian', false, '20511545', 4.27, 'Great Value Cheese Tortellini, 19 oz (Frozen)', { dairy: true }),
 
   honeyDijon:  I('Great Value Honey Dijon Mustard', 'tbsp', 22, 30, 0.2, 'vegetarian', true, '326914635', 1.77, 'Great Value Honey Dijon Mustard, 12 oz'),
   herbButter:  I('garlic & herb butter', 'tbsp', 13, 80, 0, 'vegetarian', true, '32176759', 2.64, 'Land O Lakes Garlic & Herb Butter Spread, 6.5 oz', { dairy: true }),
   oliveOil:    I('olive oil', 'tbsp', 34, 120, 0, 'vegan', true, '10315102', 6.12, 'Great Value Extra Virgin Olive Oil, 17 fl oz'),
-  sweetChili:  I('sweet chili sauce', 'tbsp', 18, 35, 0, 'vegan', true, '664860313', 3.92, 'Tabasco Sweet Chili Sauce, 11 oz (Gluten Free)'),
+  sweetChili:  I('sweet chili sauce', 'tbsp', 17, 45, 0, 'vegan', true, '664860313', 3.92, 'Tabasco Sweet Chili Sauce, 11 oz (Gluten Free)'),
   teriyaki:    I('gluten-free teriyaki sauce', 'tbsp', 24, 5, 0.3, 'vegan', true, '351257238', 3.98, 'G Hughes Zero Sugar Teriyaki Sauce, 13 oz'),
   salsaVerde:  I('salsa verde', 'tbsp', 28, 5, 0, 'vegan', true, '10292961', 2.97, 'Herdez Salsa Verde Mild, 16 oz'),
-  tahini:      I('tahini', 'tbsp', 20, 95, 3, 'vegan', true, '329202612', 5.78, 'Mighty Sesame Organic Tahini, 10.9 oz'),
-  tzatziki:    I('tzatziki', 'tbsp', 30, 25, 0.4, 'vegetarian', true, '886189683', 5.96, 'Marketside Tzatziki Style Dip, 16 oz', { dairy: true }),
-  tikka:       I('tikka masala sauce', 'oz', 15, 28, 0.5, 'vegetarian', true, '10420362', 4.72, "Patak's Tikka Masala Simmer Sauce, 15 oz", { dairy: true }),
+  tahini:      I('tahini', 'tbsp', 20, 95, 3, 'vegan', true, '329202612', 6.12, 'Mighty Sesame Organic Tahini, 10.9 oz'),
+  tzatziki:    I('tzatziki', 'tbsp', 30, 23, 0.5, 'meat', false, '886189683', 5.96, 'Marketside Tzatziki Style Dip, 16 oz', { dairy: true, meats: ['pork', 'beef'] }),
+  tikka:       I('tikka masala sauce', 'oz', 15, 18, 0.4, 'vegetarian', true, '10420362', 4.72, "Patak's Tikka Masala Simmer Sauce, 15 oz", { dairy: true }),
   coconutMilk: I('canned coconut milk', 'fl oz', 13.66, 48, 0.5, 'vegan', true, '10309672', 4.00, 'Thai Kitchen Unsweetened Coconut Milk, 13.66 fl oz (Gluten Free)', { nuts: true }),
   tomatoes:    I('canned diced tomatoes', 'oz', 14.5, 6, 0.3, 'vegan', true, '10450990', 0.96, 'Great Value Diced Tomatoes, 14.5 oz can'),
-  marinara:    I('marinara sauce', 'oz', 23, 12, 0.4, 'vegetarian', true, '952045923', 2.14, 'Great Value Marinara Pasta Sauce, 23 oz', { dairy: true }),
+  marinara:    I('marinara sauce', 'oz', 23, 16, 0.5, 'vegan', true, '952045923', 2.14, 'Great Value Marinara Pasta Sauce, 23 oz'),
   mozzarella:  I('shredded mozzarella', 'oz', 8, 80, 7, 'vegetarian', true, '10452419', 1.97, 'Great Value Part-Skim Mozzarella, 8 oz', { dairy: true }),
   lemonPepper: I('lemon pepper seasoning', 'tsp', 40, 5, 0, 'vegan', true, '408264184', 1.14, 'Great Value Lemon & Pepper Seasoning, 4.25 oz'),
   cajun:       I('Cajun seasoning', 'tsp', 45, 5, 0, 'vegan', true, '14008709', 3.97, "Weber N'Orleans Cajun Seasoning, 5 oz (Gluten Free)"),
   curry:       I('curry powder', 'tsp', 28, 6, 0.2, 'vegan', true, '685605242', 2.12, 'Great Value Curry Powder, 2 oz'),
-  chili:       I('chili powder', 'tsp', 32, 8, 0.3, 'vegan', true, '157643393', 1.14, 'Great Value Chili Powder, 3 oz')
+  chili:       I('chili powder', 'tsp', 32, 8, 0.3, 'vegan', true, '157643393', 1.14, 'Great Value Chili Powder, 3 oz'),
+  garlicHerb:  I('salt-free garlic & herb seasoning', 'tsp', 25, 5, 0, 'vegan', true, '14133808177', 1.96, 'Great Value Salt-Free Garlic & Herb Seasoning, 2.5 oz'),
+  bbq:         I('BBQ sauce', 'tbsp', 28, 30, 0, 'vegetarian', true, '593927194', 1.77, 'Great Value Original BBQ Sauce, 18 oz'), // honey
+  enchilada:   I('red enchilada sauce', 'oz', 10, 7, 0, 'vegan', true, '1840673347', 1.18, 'Great Value Mild Red Enchilada Sauce, 10 oz can'),
+
+  tacoMix:     I('taco seasoning', 'packet', 1, 75, 0, 'vegan', true, '10813462', 0.97, 'Old El Paso Mild Taco Seasoning, 1 oz packet (Gluten Free)'),
+  fajitaMix:   I('fajita seasoning', 'packet', 1, 120, 0, 'vegan', false, '149215159', 0.77, 'Great Value Fajita Seasoning Mix, 1.25 oz packet'), // wheat
+  chiliMix:    I('chili seasoning', 'packet', 1, 120, 4, 'vegan', false, '871036105', 0.87, 'Great Value Chili Seasoning Mix, 1.25 oz packet'), // wheat
+  jerkMix:     I('Caribbean jerk seasoning', 'packet', 1, 75, 0, 'vegetarian', true, '132450212', 1.52, 'Great Value Caribbean Jerk Wing Seasoning, 0.87 oz packet'), // unnamed glaze
+  buffaloMix:  I('Buffalo wing seasoning', 'packet', 1, 100, 0, 'vegan', false, '462064480', 1.57, 'Great Value Classic Buffalo Wing Seasoning, 1 oz packet'), // yeast extract, source not stated
+  butterMix:   I('butter chicken seasoning', 'packet', 1, 60, 0, 'vegan', true, '16024157177', 1.97, 'McCormick Butter Chicken Seasoning Mix, 0.87 oz packet (no butter in it)'),
+  takeoutMix:  I('takeout-style stir-fry seasoning', 'packet', 1, 140, 0, 'vegan', false, '16018811571', 1.97, 'McCormick Beef & Broccoli Seasoning Mix, 1.37 oz packet (no beef in it)'), // wheat
+  scampiMix:   I('garlic butter scampi seasoning', 'packet', 1, 90, 0, 'vegetarian', true, '20531356', 3.17, 'McCormick Garlic Butter Shrimp Scampi Mix, 0.87 oz packet (no shrimp in it)', { dairy: true }),
+  gravyMix:    I('brown gravy mix', 'packet', 1, 80, 0, 'meat', false, '10314968', 0.48, 'Great Value Brown Gravy Mix, 0.87 oz packet', { dairy: true, meats: ['pork', 'beef'] }) // wheat, whey, chicken, unnamed flavors
 };
 
 // REFERENCES: real meal cards from blog.suvie.com, read on 2027-01-01.
@@ -71,10 +89,14 @@ const R = (title, slug, bottom, top, kcal, pro) => ({ title, url: 'https://blog.
 
 const REFERENCES = {
   madeiraPork:    R('Madeira Mushroom Pork Filet', 'meal-card-madeira-mushroom-pork-filet', [350, 20, 25], [325, 25, 30], 440, 49),
+  gravyPork:      R('Smothered Pork Chops and Gravy', 'meal-card-smothered-pork-chops-and-gravy', [400, 15, 20], [325, 25, 30], 740, 57),
+  herbPork:       R('Herb Crusted Pork Tenderloin', 'meal-card-herb-crusted-pork-tenderloin', [325, 15, 20], [325, 25, 30], 480, 52),
   lemonHerbPork:  R('Lemon Herb Pork Tenderloin with Roasted Potatoes & Green Beans', 'lemon-herb-pork-tenderloin-with-roasted-potatoes-green-beans', [400, 15, 20], [325, 25, 30], 690, 53),
   parmPork:       R('Garlic Herb Pork Tenderloin with Garlic Parm Broccoli', 'meal-card-garlic-herb-pork-tenderloin-with-garlic-parm-broccoli', [325, 15, 20], [325, 25, 30], 510, 41),
   thaiChicken:    R('Thai Sweet Chili Chicken', 'meal-card-thai-sweet-chili-chicken', [325, 15, 20], [350, 27, 37], 490, 45),
   lemonChicken:   R('Lemon Pepper Chicken', 'meal-card-lemon-pepper-chicken', [375, 15, 20], [350, 27, 37], 610, 44),
+  bbqChicken:     R('BBQ Chicken Bowl', 'meal-card-bbq-chicken-bowl', [325, 15, 25], [350, 27, 37], 550, 44),
+  tacoChicken:    R('Salsa Chicken Taco Bowl', 'meal-card-salsa-chicken-taco-bowl', [325, 15, 20], [350, 27, 37], 540, 45),
   jerkChicken:    R('Jamaican Jerk Spiced Chicken', 'meal-card-jamaican-jerk-spiced-chicken', [325, 15, 20], [350, 27, 37], 520, 48),
   dijonChicken:   R('Crispy Dijon Chicken', 'meal-card-crispy-dijon-chicken', [350, 15, 20], [350, 34, 39], 460, 45),
   cilantroChicken:R('Cilantro Lime Chicken', 'meal-card-cilantro-lime-chicken', [350, 20, 25], [350, 27, 37], 420, 43),
@@ -84,6 +106,8 @@ const REFERENCES = {
   teriyakiCod:    R('Teriyaki Glazed Cod with Rice and Roasted Broccoli', 'meal-card-teriyaki-glazed-cod-with-rice-and-roasted-broccoli', [325, 15, 20], [325, 13, 23], 470, 33),
   fajitaShrimp:   R('Fajita Shrimp Bowl', 'meal-card-fajita-shrimp-bowl', [325, 15, 20], [300, 10, 15], 640, 30),
   chiliShrimp:    R('Sweet Chili Glazed Shrimp', 'meal-card-sweet-chili-glazed-shrimp', [325, 15, 20], [300, 10, 15], 520, 33),
+  cajunShrimp:    R('Cajun Spiced Shrimp with Grilled Corn', 'meal-card-cajun-spiced-shrimp-with-grilled-corn', [325, 15, 20], [300, 5, 10], 700, 31),
+  swedishMeatballs: R('Swedish Beef Meatballs', 'meal-card-swedish-beef-meatballs', [325, 15, 20], [325, 15, 20], 740, 33),
   meatballSubs:   R('Italian Meatball Subs with Green Beans', 'meal-card-italian-meatball-subs-with-green-beans', [325, 18, 25], [350, 30, 30], 650, 39),
   chana:          R('Chana Masala with Fragrant Rice', 'meal-card-chana-masala-with-fragrant-rice', [300, 7, 10], [350, 15, 25], 580, 20),
   tortelliniBake: R('Tortellini Sausage Pasta Bake', 'meal-card-tortellini-sausage-pasta-bake', [350, 10, 15], [300, 15, 25], 720, 36),
@@ -101,6 +125,11 @@ const REFERENCES = {
 const Z = (f, t2, t4, food) => ({ f, t: [t2, t4], food });
 const FISH_PREP = 'Keep two single portions (about 6 oz each) frozen; do not thaw. Bag each one with the seasoning.';
 const CHICKEN_PREP = 'Pick two pieces near 6 oz and no thicker than 1 inch; keep them frozen.';
+
+const PORK_PREP = 'Cut pork into equal 8 oz pieces (about 1.5 inches thick).';
+const RICE_SIDE = 'Jasmine rice + 1 tbsp water per 2 servings';
+const PAN = 'Break up the rice, toss with vegetables and oil, and spread flat.';
+const VEG_PAN = 'Toss vegetables with the oil and spread flat.';
 
 const RECIPES = [
   { id: 'honey-dijon-pork', name: 'Honey Dijon pork tenderloin', group: 'pork', ref: 'madeiraPork',
@@ -223,15 +252,178 @@ const RECIPES = [
     prep: 'Bag rice and sweet potatoes together. Bag broccoli, kale and edamame together.',
     cook: 'Break up the rice. Spread both pans flat.', finish: 'Thin tahini with a little warm water and drizzle over.' },
   { id: 'plant-burrito-bowl', name: 'Plant-based burrito bowl', group: 'vegan', ref: 'soyChorizo',
-    use: { crumbles: 12, rice: 10, santaFe: 12, chili: 2, salsaVerde: 4 },
-    bottom: Z(325, 18, 23, 'Jasmine rice + Santa Fe blend'), top: Z(350, 20, 25, 'Plant-based ground + chili powder'),
-    prep: 'Bag plant-based ground with the chili powder, frozen. Bag rice and Santa Fe blend together.',
-    cook: 'Spread plant-based ground in one layer. Break up the rice and spread flat with the vegetables.', finish: 'Spoon on salsa verde.' },
+    use: { plantSteak: 10, rice: 10, santaFe: 12, chili: 2, salsaVerde: 4 },
+    bottom: Z(325, 18, 23, 'Jasmine rice + Santa Fe blend'), top: Z(350, 20, 25, 'Plant-based steak tips + chili powder'),
+    prep: 'Bag steak tips with the chili powder, frozen. Bag rice and Santa Fe blend together.',
+    cook: 'Spread steak tips in one layer. Break up the rice and spread flat with the vegetables.', finish: 'Spoon on salsa verde.' },
   { id: 'black-bean-fajita', name: 'Smoky black bean fajita bowl', group: 'vegan', ref: 'veggieFajita',
     use: { blackBeans: 18, peppers: 12, chili: 2, oliveOil: 1, rice: 10, salsaVerde: 4 },
     bottom: Z(325, 15, 20, 'Jasmine rice + 1 tbsp water per 2 servings'), top: Z(350, 28, 35, 'Black beans + peppers & onions'),
     prep: 'Drain and rinse beans. Mix with chili powder and oil; freeze flat with the peppers and onions. Keep rice in its own bag.',
-    cook: 'Break up the bean slab and spread flat. Cover the rice pan with foil.', finish: 'Spoon on salsa verde.' }
+    cook: 'Break up the bean slab and spread flat. Cover the rice pan with foil.', finish: 'Spoon on salsa verde.' },
+
+  // Variations built around seasoning packets and simple sauces.
+  { id: 'bbq-pork', name: 'BBQ pork, sweet potatoes & corn', group: 'pork', ref: 'herbPork',
+    use: { pork: 16, sweetPotato: 10, corn: 8, bbq: 4, oliveOil: 1 },
+    bottom: Z(375, 25, 30, 'Sweet potatoes + corn'), top: Z(325, 30, 35, 'Pork'),
+    prep: PORK_PREP + ' Freeze separately. Bag sweet potatoes and corn together, frozen.',
+    cook: 'Set pork on the roasting rack. ' + VEG_PAN, finish: 'Slice pork and spoon on the BBQ sauce.' },
+  { id: 'gravy-pork', name: 'Pork with brown gravy, potatoes & peas', group: 'pork', ref: 'gravyPork',
+    use: { pork: 16, potatoes: 14, peas: 6, gravyMix: 0.5, oliveOil: 1 },
+    bottom: Z(400, 20, 25, 'Potatoes + peas'), top: Z(325, 30, 35, 'Pork'),
+    prep: PORK_PREP + ' Freeze separately. Bag potatoes and peas together, frozen. Tape the gravy packet to the bag.',
+    cook: 'Set pork on the roasting rack. ' + VEG_PAN, finish: 'Whisk gravy mix with ½ cup water per 2 servings; microwave, stirring every 30 seconds, until it boils and thickens. Pour over sliced pork.' },
+  { id: 'jerk-pork', name: 'Jerk pork, rice & peppers', group: 'pork', ref: 'herbPork',
+    use: { pork: 16, rice: 10, peppers: 8, jerkMix: 0.5, oliveOil: 1 },
+    bottom: Z(325, 20, 25, 'Jasmine rice + peppers & onions'), top: Z(325, 30, 35, 'Pork + jerk seasoning'),
+    prep: PORK_PREP + ' Rub with jerk seasoning and freeze separately. Bag rice, peppers and onions together.',
+    cook: 'Set pork on the roasting rack. ' + PAN, finish: 'Slice pork and spoon pan juices over the top.' },
+  { id: 'garlic-herb-pork', name: 'Garlic herb pork, potatoes & broccoli', group: 'pork', ref: 'lemonHerbPork',
+    use: { pork: 16, potatoes: 14, broccoli: 10, garlicHerb: 3, oliveOil: 1 },
+    bottom: Z(400, 20, 25, 'Potatoes + broccoli'), top: Z(325, 30, 35, 'Pork + half the seasoning'),
+    prep: PORK_PREP + ' Rub with half the seasoning and freeze separately. Bag potatoes, broccoli and the rest of the seasoning together.',
+    cook: 'Set pork on the roasting rack. ' + VEG_PAN, finish: 'This seasoning has no salt, so salt to taste.' },
+
+  { id: 'taco-chicken-bowl', name: 'Taco chicken bowl', group: 'chicken', ref: 'tacoChicken',
+    use: { chicken: 12, rice: 10, corn: 6, peppers: 8, tacoMix: 0.5, salsaVerde: 4, oliveOil: 1 },
+    bottom: Z(325, 20, 25, 'Jasmine rice + corn + peppers & onions'), top: Z(350, 35, 42, 'Chicken + taco seasoning'),
+    prep: CHICKEN_PREP + ' Bag with taco seasoning. Bag rice, corn, peppers and onions together.',
+    cook: 'Set chicken on the roasting rack. ' + PAN, finish: 'Slice chicken over the rice and spoon on salsa verde.' },
+  { id: 'fajita-chicken', name: 'Chicken fajita rice bowl', group: 'chicken', ref: 'tacoChicken',
+    use: { chicken: 12, rice: 10, peppers: 12, fajitaMix: 0.5, oliveOil: 1 },
+    bottom: Z(325, 20, 25, 'Jasmine rice + peppers & onions'), top: Z(350, 35, 42, 'Chicken + fajita seasoning'),
+    prep: CHICKEN_PREP + ' Bag with fajita seasoning. Bag rice, peppers and onions together.',
+    cook: 'Set chicken on the roasting rack. ' + PAN, finish: 'Slice chicken over the rice. Add a squeeze of lime if you have one.' },
+  { id: 'bbq-chicken', name: 'BBQ chicken, sweet potatoes & corn', group: 'chicken', ref: 'bbqChicken',
+    use: { chicken: 12, sweetPotato: 10, corn: 8, bbq: 4, oliveOil: 1 },
+    bottom: Z(350, 22, 30, 'Sweet potatoes + corn'), top: Z(350, 35, 42, 'Chicken'),
+    prep: CHICKEN_PREP + ' Bag sweet potatoes and corn together.',
+    cook: 'Set chicken on the roasting rack. ' + VEG_PAN, finish: 'Slice chicken and spoon on the BBQ sauce.' },
+  { id: 'jerk-chicken', name: 'Jerk chicken, rice & green beans', group: 'chicken', ref: 'jerkChicken',
+    use: { chicken: 12, rice: 10, greenBeans: 10, jerkMix: 0.5, oliveOil: 1 },
+    bottom: Z(325, 20, 25, 'Jasmine rice + green beans'), top: Z(350, 35, 42, 'Chicken + jerk seasoning'),
+    prep: CHICKEN_PREP + ' Bag with jerk seasoning. Bag rice and beans together.',
+    cook: 'Set chicken on the roasting rack. ' + PAN, finish: 'Slice chicken and spoon pan juices over the top.' },
+  { id: 'buffalo-chicken', name: 'Buffalo chicken, potatoes & broccoli', group: 'chicken', ref: 'lemonChicken',
+    use: { chicken: 12, potatoes: 14, broccoli: 10, buffaloMix: 0.5, oliveOil: 1 },
+    bottom: Z(375, 20, 25, 'Potatoes + broccoli'), top: Z(350, 35, 42, 'Chicken + Buffalo seasoning'),
+    prep: CHICKEN_PREP + ' Bag with Buffalo seasoning. Bag potatoes and broccoli together.',
+    cook: 'Set chicken on the roasting rack. ' + VEG_PAN, finish: 'Slice chicken and spoon pan juices over the top.' },
+  { id: 'butter-chicken', name: 'Butter chicken-spiced chicken & peas', group: 'chicken', ref: 'thaiChicken',
+    use: { chicken: 12, rice: 10, peas: 6, butterMix: 0.5, herbButter: 2 },
+    bottom: Z(325, 20, 25, 'Jasmine rice + peas'), top: Z(350, 35, 42, 'Chicken + butter chicken seasoning'),
+    prep: CHICKEN_PREP + ' Bag with the seasoning. Bag rice and peas together.',
+    cook: 'Set chicken on the roasting rack. Break up the rice, toss with peas, and spread flat.', finish: 'Melt butter over the sliced chicken and rice.' },
+  { id: 'enchilada-chicken', name: 'Chicken enchilada bowl', group: 'chicken', ref: 'tacoChicken',
+    use: { chicken: 12, rice: 10, peppers: 8, enchilada: 5, chili: 1, mozzarella: 2, oliveOil: 0.5 },
+    bottom: Z(325, 20, 25, 'Jasmine rice + peppers & onions'), top: Z(350, 35, 42, 'Chicken + chili powder'),
+    prep: CHICKEN_PREP + ' Bag with chili powder. Bag rice, peppers and onions together. Freeze leftover canned sauce for next time.',
+    cook: 'Set chicken on the roasting rack. ' + PAN, finish: 'Microwave the sauce until steaming. Slice chicken over the rice, then add sauce and cheese.' },
+  { id: 'garlic-herb-chicken', name: 'Garlic herb chicken, sweet potatoes & green beans', group: 'chicken', ref: 'dijonChicken',
+    use: { chicken: 12, sweetPotato: 14, greenBeans: 8, garlicHerb: 3, oliveOil: 1 },
+    bottom: Z(375, 22, 28, 'Sweet potatoes + green beans'), top: Z(350, 36, 43, 'Chicken + half the seasoning'),
+    prep: CHICKEN_PREP + ' Bag with half the seasoning. Bag sweet potatoes, beans and the rest of the seasoning together.',
+    cook: 'Set chicken on the roasting rack. ' + VEG_PAN, finish: 'This seasoning has no salt, so salt to taste.' },
+  { id: 'takeout-chicken', name: 'Takeout-style chicken & stir-fry vegetables', group: 'chicken', ref: 'thaiChicken',
+    use: { chicken: 12, rice: 10, stirFry: 12, takeoutMix: 0.5, oliveOil: 1 },
+    bottom: Z(325, 20, 25, 'Jasmine rice + stir-fry vegetables'), top: Z(350, 35, 42, 'Chicken + stir-fry seasoning'),
+    prep: CHICKEN_PREP + ' Bag with the seasoning. Bag rice and vegetables together.',
+    cook: 'Set chicken on the roasting rack. ' + PAN, finish: 'Slice chicken over the rice and spoon on the pan juices.' },
+
+  { id: 'garlic-herb-salmon', name: 'Garlic herb salmon, rice & green beans', group: 'fish', ref: 'orangeSalmon',
+    use: { salmon: 12, rice: 8, greenBeans: 10, garlicHerb: 2, herbButter: 1 },
+    bottom: Z(325, 20, 27, 'Jasmine rice + green beans'), top: Z(325, 20, 27, 'Salmon + garlic & herb seasoning'),
+    prep: FISH_PREP + ' Bag rice and beans together.',
+    cook: 'Set salmon on the roasting rack. Break up the rice, toss with beans, and spread flat.', finish: 'Melt butter over the rice and beans. Salt to taste.' },
+  { id: 'lemon-pepper-salmon', name: 'Lemon pepper salmon & broccoli', group: 'fish', ref: 'spicySalmon',
+    use: { salmon: 12, cauliRice: 12, broccoli: 12, lemonPepper: 2, oliveOil: 0.5 },
+    bottom: Z(325, 20, 27, 'Cauliflower rice + broccoli'), top: Z(325, 20, 27, 'Salmon + lemon pepper'),
+    prep: FISH_PREP + ' Bag cauliflower rice and broccoli together.',
+    cook: 'Set salmon on the roasting rack. ' + VEG_PAN, finish: 'Stir vegetables and serve the salmon on top.' },
+  { id: 'jerk-cod', name: 'Jerk cod, rice & peppers', group: 'fish', ref: 'teriyakiCod',
+    use: { cod: 12, rice: 10, peppers: 8, jerkMix: 0.5, oliveOil: 1 },
+    bottom: Z(325, 20, 25, 'Jasmine rice + peppers & onions'), top: Z(325, 20, 27, 'Cod + jerk seasoning'),
+    prep: FISH_PREP + ' Bag rice, peppers and onions together.',
+    cook: 'Set cod on the roasting rack. ' + PAN, finish: 'Add a squeeze of lime if you have one.' },
+  { id: 'taco-cod-bowl', name: 'Fish taco bowl', group: 'fish', ref: 'teriyakiCod',
+    use: { cod: 12, rice: 8, corn: 8, tacoMix: 0.5, salsaVerde: 4, oliveOil: 1 },
+    bottom: Z(325, 20, 25, 'Jasmine rice + corn'), top: Z(325, 20, 27, 'Cod + taco seasoning'),
+    prep: FISH_PREP + ' Bag rice and corn together.',
+    cook: 'Set cod on the roasting rack. ' + PAN, finish: 'Flake the cod over the rice and spoon on salsa verde.' },
+
+  { id: 'scampi-shrimp', name: 'Garlic butter shrimp scampi & broccoli', group: 'shrimp', ref: 'chiliShrimp',
+    use: { shrimp: 12, rice: 10, broccoli: 10, scampiMix: 0.5, herbButter: 2 },
+    bottom: Z(325, 18, 23, 'Jasmine rice + broccoli'), top: Z(300, 12, 17, 'Cooked shrimp + scampi seasoning + butter'),
+    prep: 'Keep shrimp frozen in its own bag with the seasoning. Bag rice and broccoli together.',
+    cook: 'Spread shrimp in one layer and dot with the butter. Break up the rice and spread flat with the broccoli.', finish: 'Pull off shrimp tails and toss shrimp in the pan butter.' },
+  { id: 'cajun-shrimp-corn', name: 'Cajun shrimp, rice & corn', group: 'shrimp', ref: 'cajunShrimp',
+    use: { shrimp: 12, rice: 10, corn: 8, cajun: 2, oliveOil: 1 },
+    bottom: Z(325, 18, 23, 'Jasmine rice + corn'), top: Z(300, 12, 17, 'Cooked shrimp + Cajun seasoning'),
+    prep: 'Keep shrimp frozen in its own bag with the seasoning. Bag rice and corn together.',
+    cook: 'Spread shrimp in one layer. ' + PAN, finish: 'Pull off shrimp tails and serve over the rice.' },
+  { id: 'taco-shrimp', name: 'Light taco shrimp & peppers', group: 'shrimp', ref: 'fajitaShrimp',
+    use: { shrimp: 12, cauliRice: 12, peppers: 8, corn: 6, tacoMix: 0.5, salsaVerde: 4, oliveOil: 1 },
+    bottom: Z(325, 20, 25, 'Cauliflower rice + peppers & onions + corn'), top: Z(300, 12, 17, 'Cooked shrimp + taco seasoning'),
+    prep: 'Keep shrimp frozen in its own bag with the seasoning. Bag all the vegetables together.',
+    cook: 'Spread shrimp in one layer. ' + VEG_PAN, finish: 'Pull off shrimp tails and spoon on salsa verde.' },
+
+  { id: 'gravy-meatballs', name: 'Meatballs in brown gravy, potatoes & peas', group: 'beef & pork', ref: 'swedishMeatballs',
+    use: { meatballs: 9, potatoes: 14, peas: 6, gravyMix: 0.5, oliveOil: 1 },
+    bottom: Z(400, 20, 25, 'Potatoes + peas'), top: Z(350, 30, 35, 'Meatballs + gravy'),
+    prep: 'Keep meatballs frozen in their own bag. Bag potatoes and peas together. Tape the gravy packet to the bag.',
+    cook: 'Whisk gravy mix with ½ cup water per 2 servings. Pour over the meatballs and cover with foil. ' + VEG_PAN, finish: 'Stir the gravy well; it should be bubbling and thick.' },
+  { id: 'bbq-meatballs', name: 'BBQ meatballs, green beans & corn', group: 'beef & pork', ref: 'meatballSubs',
+    use: { meatballs: 9, bbq: 5, greenBeans: 12, corn: 8, oliveOil: 0.5 },
+    bottom: Z(325, 20, 27, 'Green beans + corn'), top: Z(350, 30, 35, 'Meatballs + BBQ sauce'),
+    prep: 'Freeze meatballs and BBQ sauce flat in one bag. Bag beans and corn together.',
+    cook: 'Spread meatballs in one layer. ' + VEG_PAN, finish: 'Stir meatballs in the sauce.' },
+
+  { id: 'garden-tortellini', name: 'Garlic herb tortellini with kale & peas', group: 'vegetarian', ref: 'tortelliniBake',
+    use: { tortellini: 10, marinara: 14, garlicHerb: 2, mozzarella: 2, kale: 6, peas: 6 },
+    bottom: Z(350, 18, 23, 'Kale + peas'), top: Z(350, 35, 42, 'Tortellini + marinara + ¼ cup water per 2 servings'),
+    prep: 'No boiling. Bag frozen tortellini on its own. Freeze marinara flat with the seasoning. Bag kale and peas together. Keep cheese separate.',
+    cook: 'Spread tortellini in one layer, cover completely with sauce and water, and cover the pan with foil.', finish: 'Stir the vegetables into the pasta, sprinkle on mozzarella and let it melt for 2 min.' },
+
+  { id: 'takeout-plant-steak', name: 'Takeout-style plant-based steak & broccoli', group: 'vegan', ref: 'soyChorizo',
+    use: { plantSteak: 10, broccoli: 12, rice: 10, takeoutMix: 0.5, oliveOil: 0.5 },
+    bottom: Z(325, 16, 21, RICE_SIDE), top: Z(350, 28, 35, 'Steak tips + broccoli + stir-fry sauce'),
+    prep: 'Bag steak tips and broccoli together, frozen. Keep rice in its own bag. Tape the seasoning packet to the bag.',
+    cook: 'Whisk seasoning with the oil and ¼ cup water per 2 servings; toss with steak tips and broccoli. Cover the rice pan with foil.', finish: 'Stir until the sauce is glossy and spoon over the rice.' },
+  { id: 'fajita-plant-steak', name: 'Plant-based steak fajita bowl', group: 'vegan', ref: 'veggieFajita',
+    use: { plantSteak: 10, peppers: 12, rice: 10, fajitaMix: 0.5, salsaVerde: 4, oliveOil: 0.5 },
+    bottom: Z(325, 16, 21, RICE_SIDE), top: Z(350, 25, 32, 'Steak tips + peppers & onions + fajita seasoning'),
+    prep: 'Bag steak tips, peppers, onions and seasoning together, frozen. Keep rice in its own bag.',
+    cook: 'Toss steak tips and vegetables with the oil and spread flat. Cover the rice pan with foil.', finish: 'Spoon on salsa verde.' },
+  { id: 'marinara-plant-steak', name: 'Italian plant-based steak & peppers', group: 'vegan', ref: 'soyChorizo',
+    use: { plantSteak: 10, marinara: 10, peppers: 8, garlicHerb: 1, rice: 10 },
+    bottom: Z(325, 16, 21, RICE_SIDE), top: Z(350, 30, 38, 'Steak tips + peppers & onions + marinara'),
+    prep: 'Freeze steak tips, peppers, onions, seasoning and marinara flat in one bag. Keep rice in its own bag.',
+    cook: 'Break up the slab in the pan. Cover the rice pan with foil.', finish: 'Stir and spoon over the rice.' },
+  { id: 'sweet-chili-edamame', name: 'Sweet chili edamame & broccoli', group: 'vegan', ref: 'veggieFajita',
+    use: { edamame: 12, broccoli: 12, rice: 10, sweetChili: 3, oliveOil: 0.5 },
+    bottom: Z(325, 16, 21, RICE_SIDE), top: Z(350, 22, 28, 'Edamame + broccoli'),
+    prep: 'Bag edamame and broccoli together, frozen. Keep rice in its own bag.',
+    cook: VEG_PAN + ' Cover the rice pan with foil.', finish: 'Toss vegetables with sweet chili sauce and spoon over the rice.' },
+  { id: 'teriyaki-edamame', name: 'Teriyaki edamame stir-fry', group: 'vegan', ref: 'veggieFajita',
+    use: { edamame: 12, stirFry: 12, rice: 10, teriyaki: 4, oliveOil: 1 },
+    bottom: Z(325, 16, 21, RICE_SIDE), top: Z(350, 22, 28, 'Edamame + stir-fry vegetables'),
+    prep: 'Bag edamame and vegetables together, frozen. Keep rice in its own bag.',
+    cook: VEG_PAN + ' Cover the rice pan with foil.', finish: 'Toss vegetables with teriyaki and spoon over the rice.' },
+  { id: 'kidney-bean-chili', name: 'Kidney bean & corn chili', group: 'vegan', ref: 'rajma',
+    use: { kidneyBeans: 18, tomatoes: 14.5, corn: 6, chiliMix: 0.5, rice: 10 },
+    bottom: Z(325, 14, 19, RICE_SIDE), top: Z(350, 32, 40, 'Beans + tomatoes + corn + chili seasoning'),
+    prep: 'Drain and rinse beans. Mix with tomatoes, corn and seasoning; freeze flat in one bag. Keep rice in its own bag.',
+    cook: 'Break up the chili slab in the pan. Cover the rice pan with foil.', finish: 'Stir well and spoon over the rice.' },
+  { id: 'enchilada-black-bean', name: 'Black bean enchilada bowl', group: 'vegan', ref: 'veggieFajita',
+    use: { blackBeans: 18, enchilada: 5, peppers: 8, corn: 6, rice: 10 },
+    bottom: Z(325, 16, 21, RICE_SIDE), top: Z(350, 30, 38, 'Black beans + peppers & onions + corn + enchilada sauce'),
+    prep: 'Drain and rinse beans. Freeze flat with the sauce, peppers, onions and corn. Keep rice in its own bag. Freeze leftover canned sauce for next time.',
+    cook: 'Break up the bean slab in the pan. Cover the rice pan with foil.', finish: 'Stir and spoon over the rice.' },
+  { id: 'butter-chickpeas', name: 'Butter chicken-spiced chickpeas', group: 'vegan', ref: 'chana',
+    use: { chickpeas: 9, tomatoes: 14.5, peas: 6, butterMix: 0.5, oliveOil: 1, rice: 10 },
+    bottom: Z(325, 14, 19, RICE_SIDE), top: Z(350, 32, 40, 'Chickpeas + tomatoes + peas + seasoning'),
+    prep: 'Drain and rinse chickpeas. Mix with tomatoes, peas, seasoning and oil; freeze flat in one bag. Keep rice in its own bag.',
+    cook: 'Break up the chickpea slab in the pan. Cover the rice pan with foil.', finish: 'Stir, salt to taste, and spoon over the rice.' }
 ];
 
 globalThis.MealData = { INGREDIENTS, REFERENCES, RECIPES };

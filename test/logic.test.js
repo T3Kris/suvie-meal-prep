@@ -5,6 +5,13 @@ import '../js/logic.js';
 const { INGREDIENTS, REFERENCES, RECIPES } = globalThis.MealData;
 const L = globalThis.MealLogic;
 
+// Packets are often named after the dish. "(no beef in it)" on a product says the word is only a name.
+const labelText = i => {
+  const m = i.product.match(/\(no (\w+) in it\)/);
+  const text = i.product + ' ' + i.name;
+  return m ? text.replace(new RegExp(m[1], 'gi'), '') : text;
+};
+
 test('every recipe uses known ingredients and a real Suvie reference', () => {
   assert.equal(new Set(RECIPES.map(r => r.id)).size, RECIPES.length);
   for (const r of RECIPES) {
@@ -64,7 +71,7 @@ test('no fish, no shellfish and nut free leave out the right meals', () => {
   assert.ok(L.findMeals({ noFish: true, noShellfish: true }).every(r => !L.parts(r).some(p => p.seafood)));
   assert.ok(!uses({ nutFree: true }, 'coconutMilk'));
   for (const [id, i] of Object.entries(INGREDIENTS)) {
-    const text = i.name + ' ' + i.product;
+    const text = labelText(i);
     if (/salmon|cod\b|tuna|tilapia|pollock|fish/i.test(text)) assert.equal(i.seafood, 'fish', id);
     if (/shrimp|crab|lobster|scallop/i.test(text)) assert.equal(i.seafood, 'shellfish', id);
     if (/peanut|almond|cashew|walnut|pecan|pistachio|hazelnut|coconut|macadamia/i.test(text)) assert.ok(i.nuts, id);
@@ -76,14 +83,34 @@ test('no pork, no beef and dairy free leave out the right meals', () => {
   const uses = (filters, id) => L.findMeals(filters).some(r => id in r.use);
   assert.ok(!uses({ noPork: true }, 'pork') && !uses({ noPork: true }, 'meatballs'));
   assert.ok(uses({ noBeef: true }, 'pork') && !uses({ noBeef: true }, 'meatballs'));
-  for (const id of ['herbButter', 'tzatziki', 'tikka', 'mozzarella', 'tortellini', 'meatballs', 'marinara']) assert.ok(!uses({ dairyFree: true }, id), id);
+  for (const id of ['herbButter', 'tzatziki', 'tikka', 'mozzarella', 'tortellini', 'meatballs', 'scampiMix', 'gravyMix']) assert.ok(!uses({ dairyFree: true }, id), id);
   for (const [id, i] of Object.entries(INGREDIENTS)) {
-    const text = i.name + ' ' + i.product;
+    const text = labelText(i);
     if (i.diet === 'vegan') assert.ok(!i.dairy && !i.meats && !i.seafood, id);
     if (/butter|cheese|mozzarella|tzatziki|yogurt|cream/i.test(text)) assert.ok(i.dairy, id);
     if (/\bpork|bacon|ham\b|sausage/i.test(text)) assert.ok(i.meats.includes('pork'), id);
     if (/\bbeef/i.test(text)) assert.ok(i.meats.includes('beef'), id);
   }
+});
+
+// From the real ingredient lists on walmart.com, read 2027-01-01.
+test('packets and sauces with hidden wheat, milk or meat are left out', () => {
+  const left = (filter, ids) => { for (const r of L.findMeals({ [filter]: true })) for (const id of ids) assert.ok(!(id in r.use), `${filter}: ${r.id} has ${id}`); };
+  left('glutenFree', ['fajitaMix', 'chiliMix', 'takeoutMix', 'gravyMix', 'buffaloMix', 'plantSteak', 'tortellini', 'meatballs', 'tzatziki']);
+  left('vegan', ['bbq', 'honeyDijon', 'scampiMix', 'gravyMix', 'tzatziki']);
+  left('vegetarian', ['gravyMix', 'tzatziki']);
+  left('noPork', ['gravyMix', 'tzatziki']);
+  left('noBeef', ['gravyMix', 'tzatziki']);
+});
+
+test('seasoning packets: half for two servings, whole for four', () => {
+  const withPacket = RECIPES.filter(r => L.parts(r).some(p => p.unit === 'packet'));
+  assert.ok(withPacket.length >= 15);
+  assert.match(L.card('taco-chicken-bowl', 2).ingredients, /½ packet taco seasoning/);
+  assert.match(L.card('taco-chicken-bowl', 4).ingredients, /1 packet taco seasoning/);
+  const [mix] = L.shoppingList(['taco-chicken-bowl', 'taco-cod-bowl', 'taco-shrimp'], 2).filter(l => l.id === 'tacoMix');
+  assert.equal(mix.packs, 2);
+  assert.equal(L.unitText(mix.need, mix.unit), 'packets');
 });
 
 test('a week has no repeats when there is enough choice, and repeats when there is not', () => {
@@ -93,9 +120,9 @@ test('a week has no repeats when there is enough choice, and repeats when there 
 });
 
 test('FROZEN FIRST: main foods are bought frozen and nothing needs boiling', () => {
-  const pantry = ['marinara', 'tikka', 'coconutMilk', 'tomatoes', 'mozzarella'];
+  const pantry = ['marinara', 'tikka', 'coconutMilk', 'tomatoes', 'mozzarella', 'enchilada'];
   for (const [id, i] of Object.entries(INGREDIENTS)) {
-    if (i.prep || i.fresh || pantry.includes(id) || ['tbsp', 'tsp'].includes(i.unit)) continue;
+    if (i.prep || i.fresh || pantry.includes(id) || ['tbsp', 'tsp', 'packet'].includes(i.unit)) continue;
     assert.match(i.product, /\(Frozen\)/, id);
   }
   for (const r of RECIPES) assert.doesNotMatch(r.prep, /\bboil (the|pasta|penne|rice)/i, r.id);

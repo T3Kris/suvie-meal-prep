@@ -97,6 +97,8 @@
     return String(Math.round(n * 10) / 10);
   }
 
+  const unitText = (n, unit) => unit === 'packet' && n > 1 ? 'packets' : unit;
+
   function card(recipeId, servings) {
     const r = byId[recipeId], ref = REFERENCES[r.ref], i = servings === 4 ? 1 : 0;
     const all = parts(r), raw = all.find(p => p.raw);
@@ -107,7 +109,7 @@
     if (servings === 4) prep = prep.replace('two single portions', 'four single portions').replace('two pieces', 'four pieces');
     return {
       name: r.name, kcal: n.kcal, protein: n.protein, servings, diet: diet(r),
-      ingredients: all.map(p => `${amountText(p.amount * servings / 2)} ${p.unit} ${p.name}`).join('; ') + '.',
+      ingredients: all.map(p => `${amountText(p.amount * servings / 2)} ${unitText(p.amount * servings / 2, p.unit)} ${p.name}`).join('; ') + '.',
       prep, bottom: { title: zoneText(r.bottom), food: r.bottom.food }, top: { title: zoneText(r.top), food: r.top.food },
       cook: r.cook, finish: r.finish,
       safety: raw ? `${raw.id[0].toUpperCase() + raw.id.slice(1)}: ${raw.safe}°F in the thickest part and rest 3 min; cooked sides: 165°F.` : 'Heat everything to 165°F.',
@@ -116,5 +118,5 @@
     };
   }
 
-  globalThis.MealLogic = { DAYS, DIETS, byId, parts, nutrition, diet, freezerReady, buyLabel, matches, findMeals, pickWeek, shoppingList, cartUrl, parseItem, amountText, card };
+  globalThis.MealLogic = { DAYS, DIETS, byId, parts, nutrition, diet, freezerReady, buyLabel, matches, findMeals, pickWeek, shoppingList, cartUrl, parseItem, amountText, unitText, card };
 })();

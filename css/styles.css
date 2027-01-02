@@ -75,21 +75,23 @@ tr.have td:not(:first-child) { opacity: .45; }
 .zones small { color: var(--ink-soft); font-size: .88rem; }
 .card .ref { font-size: .84rem; color: var(--ink-soft); margin: 0; }
 
-@media (max-width: 760px) {
+@media screen and (max-width: 760px) {
   .filters { grid-template-columns: 1fr 1fr; }
   .day { grid-template-columns: 1fr; gap: 6px; }
   .store { margin-left: 0; }
   .card header { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
-@media (max-width: 480px) { .filters, .zones { grid-template-columns: 1fr; } }
+@media screen and (max-width: 480px) { .filters, .zones { grid-template-columns: 1fr; } }
 @media print {
   @page { size: letter; margin: .4in; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  body { background: #fff; font-size: 10.5pt; line-height: 1.38; }
+  body { background: #fff; font-size: 10pt; line-height: 1.35; }
   .top, .foot, .screen-only, #cardSection > .row, section:not(#cardSection) { display: none !important; }
   main { padding: 0; max-width: none; }
   section { margin: 0; }
-  .card { margin: 0 0 .2in; min-height: 4.9in; }
+  .card { margin: 0 2px .2in 0; min-height: 4.9in; }
+  .card header { padding: 10px 20px; }
+  .card .body { padding: 12px 20px; }
   .card:nth-child(even) { break-after: page; margin-bottom: 0; }
   .card:last-child { break-after: auto; }
   .card a { color: inherit; }
